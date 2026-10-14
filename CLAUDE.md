@@ -32,7 +32,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 
 - Styl klidný a přírodní, moderní, ne příliš hravý; málo barev. Paleta je v `app/globals.css` (`@theme`): `olive` (hlavní zelená), `sand` (pozadí, písková), `ochre` (jediný akcent – hlavní tlačítka), `ink`. Nepoužívej jiné barvy ani výchozí barvy Tailwindu.
 - Fonty (obě s českou diakritikou): `font-display` (Fraunces) nadpisy a kurzívou nadtitulky, `font-sans` (Figtree) text.
-- Hravost přes pohyb a detaily, ne přes barvy: `Reveal` (odhalení při scrollu), `Swirl` / `Squiggle` / `Fireflies` (`components/Doodles.tsx`), `TiltCard`, `CountUp`. Vždy respektuj `prefers-reduced-motion` a obsah musí být vidět i bez JS.
+- Hravost přes pohyb a detaily, ne přes barvy: `Reveal` (odhalení při scrollu), `Swirl` / `Squiggle` / `Fireflies` (`components/Doodles.tsx`), `HeroSketch` / `DoodleField` (kresby v pozadí, `components/Sketches.tsx`), `TiltCard`, `CountUp`. `Treeline` generuje náhodný les z `seed` – každý pruh má jiný. Vždy respektuj `prefers-reduced-motion` a obsah musí být vidět i bez JS.
 - Sdílené komponenty v `components/`: `SanityImage`, `SmartLink` + `buttonStyles`, `Treeline` / `Hills` (přechody sekcí), `SiteHeader`, `SiteFooter`.
 - Stránky webu jsou v route group `app/(site)/` (hlavička + patička); Studio má jen kořenový layout.
 - Po změně schématu nebo GROQ dotazu spusť `npm run typegen` (generuje `sanity/types.ts`).

@@ -4,6 +4,7 @@ import { CountUp } from '@/components/CountUp'
 import { Fireflies, Squiggle, Swirl } from '@/components/Doodles'
 import { Reveal } from '@/components/Reveal'
 import { SanityImage } from '@/components/SanityImage'
+import { DoodleField, HeroSketch } from '@/components/Sketches'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
 import { TiltCard } from '@/components/TiltCard'
 import { Hills, Treeline } from '@/components/Treeline'
@@ -37,8 +38,9 @@ export default async function HomePage() {
     <>
       {/* Úvod */}
       {hero && (
-        <section className="overflow-hidden">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
+        <section className="relative overflow-hidden">
+          <HeroSketch />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
             <Reveal>
               {hero.eyebrow && (
                 <Eyebrow className="relative inline-block text-ochre-600">
@@ -93,7 +95,7 @@ export default async function HomePage() {
       {/* Letošní tábor */}
       {highlight?.title && (
         <section aria-labelledby="highlight-title">
-          <Treeline className="text-olive-700" />
+          <Treeline seed={3} className="text-olive-700" />
           <div className="relative bg-olive-700 text-sand-100">
             <Fireflies />
             <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
@@ -147,7 +149,17 @@ export default async function HomePage() {
 
       {/* Co děláme */}
       {!!pillars?.cards?.length && (
-        <section aria-labelledby="pillars-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+        <section aria-labelledby="pillars-title" className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+          <DoodleField
+            className="text-sand-300"
+            items={[
+              { kind: 'leaf', left: '62%', top: '8%', rotate: 20, size: 34 },
+              { kind: 'pinecone', left: '88%', top: '14%', rotate: -15, size: 30 },
+              { kind: 'star', left: '76%', top: '30%', rotate: 8, size: 22 },
+              { kind: 'mushroom', left: '96%', top: '82%', rotate: 0, size: 28 },
+              { kind: 'acorn', left: '1%', top: '90%', rotate: -20, size: 26 },
+            ]}
+          />
           <Reveal className="relative max-w-2xl">
             <Swirl className="absolute -top-6 -left-16 hidden size-12 text-ochre-500 xl:block" />
             {pillars.title && (
@@ -197,8 +209,18 @@ export default async function HomePage() {
 
       {/* O spolku */}
       {about?.title && (
-        <section aria-labelledby="about-title" className="bg-sand-100">
-          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-28">
+        <section aria-labelledby="about-title" className="relative bg-sand-100">
+          <DoodleField
+            className="text-sand-300"
+            items={[
+              { kind: 'leaf', left: '4%', top: '12%', rotate: -30, size: 30 },
+              { kind: 'star', left: '48%', top: '10%', rotate: 12, size: 20 },
+              { kind: 'pinecone', left: '52%', top: '78%', rotate: 18, size: 28 },
+              { kind: 'acorn', left: '93%', top: '16%', rotate: 15, size: 26 },
+              { kind: 'leaf', left: '90%', top: '84%', rotate: 140, size: 32 },
+            ]}
+          />
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-28">
             <Reveal>
               {about.eyebrow && <Eyebrow className="text-ochre-600">{about.eyebrow}</Eyebrow>}
               <h2 id="about-title" className="mt-2 text-4xl font-medium text-olive-900 sm:text-5xl">

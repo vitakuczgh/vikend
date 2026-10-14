@@ -1,18 +1,117 @@
-// Dlaždice se smrky různé výšky (240×100), opakuje se do šířky přes CSS masku,
-// takže se stromy nikdy nedeformují. Barvu bere z `currentColor` (text-*).
-const tile = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 100"><path d="M22 28L33.8 44.2L27.9 41.7L37.5 60.4L29.8 57.9L41.3 76.6L31.6 74.1L45 92.8L25 100L19 100L-1 92.8L12.4 74.1L2.7 76.6L14.2 57.9L6.5 60.4L16.1 41.7L10.2 44.2ZM64 2L78.9 24.1L71.4 20.6L83.6 46.1L73.8 42.7L88.3 68.2L76.1 64.7L93 90.2L67 100L61 100L35 90.2L51.9 64.7L39.7 68.2L54.2 42.7L44.4 46.1L56.6 20.6L49.1 24.1ZM104 40L114.3 53.5L109.1 51.4L117.5 67L110.8 64.9L120.8 80.5L112.4 78.4L124 94L107 100L101 100L84 94L95.6 78.4L87.3 80.5L97.3 64.9L90.5 67L98.9 51.4L93.8 53.5ZM142 14L155.3 33.4L148.7 30.3L159.6 52.7L150.8 49.7L163.8 72.1L152.9 69L168 91.4L145 100L139 100L116 91.4L131.1 69L120.2 72.1L133.2 49.7L124.4 52.7L135.3 30.3L128.7 33.4ZM182 34L193.3 48.9L187.6 46.5L196.8 63.7L189.4 61.4L200.4 78.6L191.2 76.2L204 93.4L185 100L179 100L160 93.4L172.8 76.2L163.6 78.6L174.6 61.4L167.2 63.7L176.4 46.5L170.7 48.9ZM218 0L232.3 22.5L225.2 19L236.9 45L227.4 41.5L241.4 67.5L229.7 64L246 90L221 100L215 100L190 90L206.3 64L194.6 67.5L208.6 41.5L199.1 45L210.8 19L203.7 22.5ZM0 94H240V100H0Z"/></svg>`,
-)}`
+// Generovaná silueta lesa. Stromy jsou náhodné, ale se pevným „seedem“,
+// takže se mezi načteními (a mezi serverem a prohlížečem) nemění.
 
-/** Silueta lesa jako přechod do tmavé sekce (dekorace podle loga). */
-export function Treeline({ className = '' }: { className?: string }) {
-  const mask = `url("${tile}") repeat-x left bottom / auto 100%`
+const WIDTH = 1440
+const HEIGHT = 120
+
+function random(seed: number) {
+  // mulberry32
+  let t = seed >>> 0
+  return () => {
+    t += 0x6d2b79f5
+    let r = Math.imul(t ^ (t >>> 15), 1 | t)
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r)
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const n = (value: number) => Math.round(value * 10) / 10
+
+/** Smrk z několika pater větví, lehce nesymetrický a nakloněný. */
+function spruce(rand: () => number, cx: number, h: number, w: number) {
+  const base = HEIGHT
+  const top = base - h
+  const tiers = 3 + Math.floor(rand() * 3)
+  const lean = (rand() - 0.5) * w * 0.25
+  const right: [number, number][] = [[cx + lean, top]]
+
+  for (let i = 1; i <= tiers; i++) {
+    const y = top + (h * 0.9 * i) / tiers
+    const spread = (w / 2) * (0.3 + (0.7 * i) / tiers) * (0.85 + rand() * 0.3)
+    const shift = lean * (1 - i / tiers)
+    right.push([cx + shift + spread, y])
+    if (i < tiers) right.push([cx + shift + spread * 0.45, y - h * 0.04])
+  }
+
+  const left = right
+    .slice(1)
+    .map(([x, y]) => [2 * cx - x + 2 * lean * (1 - (y - top) / h), y] as [number, number])
+    .reverse()
+  const trunk: [number, number][] = [
+    [cx + w * 0.06, base],
+    [cx - w * 0.06, base],
+  ]
+  return 'M' + [...right, ...trunk, ...left].map(([x, y]) => `${n(x)} ${n(y)}`).join('L') + 'Z'
+}
+
+/** Listnáč – koruna z několika kruhů na kmínku. */
+function leafy(rand: () => number, cx: number, h: number, w: number) {
+  const base = HEIGHT
+  const r = w / 2
+  const cy = base - h + r
+  let d = `M${n(cx - w * 0.05)} ${base}L${n(cx - w * 0.05)} ${n(cy)}L${n(cx + w * 0.05)} ${n(cy)}L${n(cx + w * 0.05)} ${base}Z`
+  const blobs = [
+    [0, 0, 1],
+    [-0.55, 0.35, 0.7],
+    [0.55, 0.3, 0.75],
+    [0, 0.55, 0.7],
+  ]
+  for (const [dx, dy, s] of blobs) {
+    const br = r * s * (0.9 + rand() * 0.2)
+    const bx = cx + dx * r
+    const by = cy + dy * r
+    d += `M${n(bx - br)} ${n(by)}a${n(br)} ${n(br)} 0 1 0 ${n(br * 2)} 0a${n(br)} ${n(br)} 0 1 0 ${n(-br * 2)} 0Z`
+  }
+  return d
+}
+
+function forest(
+  seed: number,
+  { minH, maxH, density, leafyChance }: { minH: number; maxH: number; density: number; leafyChance: number },
+) {
+  const rand = random(seed)
+  let d = ''
+  let x = -20
+  while (x < WIDTH + 20) {
+    const isLeafy = rand() < leafyChance
+    // Listnáče jsou nižší než smrky, ať les nepřerůstají
+    const h = isLeafy ? minH + rand() * (maxH - minH) * 0.45 : minH + rand() * (maxH - minH)
+    const w = isLeafy ? h * (0.6 + rand() * 0.15) : h * (0.42 + rand() * 0.22)
+    d += isLeafy ? leafy(rand, x, h, w) : spruce(rand, x, h, w)
+    x += w * density * (0.55 + rand() * 0.6)
+  }
+  // Pás země, aby stromy plynule navázaly na sekci pod nimi
+  return d + `M0 ${HEIGHT - 6}H${WIDTH}V${HEIGHT}H0Z`
+}
+
+const cache = new Map<number, { back: string; front: string }>()
+
+function paths(seed: number) {
+  let value = cache.get(seed)
+  if (!value) {
+    value = {
+      back: forest(seed * 7 + 3, { minH: 50, maxH: 112, density: 0.75, leafyChance: 0 }),
+      front: forest(seed, { minH: 28, maxH: 92, density: 0.85, leafyChance: 0.07 }),
+    }
+    cache.set(seed, value)
+  }
+  return value
+}
+
+/** Silueta lesa jako přechod do tmavé sekce. Barvu bere z `currentColor` (text-*). */
+export function Treeline({ className = '', seed = 1 }: { className?: string; seed?: number }) {
+  const { back, front } = paths(seed)
   return (
-    <div
+    <svg
       aria-hidden
-      className={`-mb-px h-14 w-full bg-current sm:h-20 ${className}`}
-      style={{ mask, WebkitMask: mask }}
-    />
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      preserveAspectRatio="xMidYMax slice"
+      className={`-mb-px block h-20 w-full sm:h-28 ${className}`}
+      fill="currentColor"
+    >
+      <path d={back} opacity="0.45" />
+      <path d={front} />
+    </svg>
   )
 }
 
