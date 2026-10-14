@@ -8,6 +8,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 
 - **Pracuj jen v této složce** (`vikend/`). Nesahej na soubory mimo ni.
 - **Žádný obsah natvrdo v kódu.** Všechno, co vidí návštěvník (texty, nadpisy, termíny, ceny, kontakty, fotky, menu, patička, SEO titulky a popisy), musí jít upravit ve Studiu. Když potřebuješ nový obsah, nejdřív přidej nebo rozšiř schéma v Sanity, teprve potom komponentu, která ho vykreslí. V kódu smí zůstat jen technické řetězce (třídy, klíče, aria atributy navázané na data) a fallbacky pro prázdný stav.
+  - **Výjimka:** texty, které se mění jen výjimečně, mohou být přímo v kódu – **táborový řád** a **storno podmínky**. Tým, historie ročníků a vše ostatní patří do Studia.
 - **Po každé hotové části commitni.** Jeden ucelený krok (nové schéma + jeho stránka, oprava, nastavení) = jeden commit s popisnou zprávou. Necommituj rozbitý stav: před commitem musí projít `npm run lint` a stránka se musí načíst.
 - `.env.local` se necommituje (je v `.gitignore`).
 
