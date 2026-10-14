@@ -1,7 +1,9 @@
 // Generovaná silueta lesa. Stromy jsou náhodné, ale se pevným „seedem“,
 // takže se mezi načteními (a mezi serverem a prohlížečem) nemění.
 
-const WIDTH = 1440
+// Široké plátno: výška pruhu je pevná, šířka se jen ořízne po stranách,
+// takže stromy se na širokém monitoru nezvětší ani neuříznou nahoře.
+const WIDTH = 3840
 const HEIGHT = 120
 
 function random(seed: number) {

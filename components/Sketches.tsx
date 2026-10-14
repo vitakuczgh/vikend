@@ -9,73 +9,34 @@ const stroke = {
   strokeLinejoin: 'round',
 } as const
 
-function Cloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+/** Pár drobných kreseb do úvodu v pevné velikosti (nezvětšují se se šířkou obrazovky). */
+export function HeroSketch() {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M8 34c-9 0-10-13-1-15 0-11 13-15 20-8 4-10 20-11 25 0 9-2 16 6 12 14 7 2 6 10-1 10H9" />
-      <path d="M24 26c2-3 6-4 9-2" opacity="0.6" />
-    </g>
-  )
-}
-
-function Bird({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
-  return <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 6c4-5 8-6 11 0 3-6 7-5 11 0" />
-}
-
-/** Velká scéna do úvodu: kopce, slunce, mraky, ptáci, stan a táborák. */
-export function HeroSketch({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1440 820"
-      preserveAspectRatio="xMidYMax slice"
-      className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
-    >
-      <g {...stroke} className="text-olive-200">
-        {/* Kopce a hory v dálce */}
-        <path d="M-10 772c90-30 170-48 260-30 70 14 120 4 190-22 80-30 150-24 220 6 60 26 120 32 190 10 90-28 170-36 250-8 70 24 130 30 200 14 60-13 110-6 150 5" />
-        <path d="M520 758l44-54 22 22 40-58 56 82" opacity="0.8" />
-        <path d="M570 722l15-4 7 6 10-9" opacity="0.6" />
-
-        {/* Slunce */}
-        <g className="sketch-spin" style={{ transformOrigin: '742px 128px' }}>
-          <circle cx="742" cy="128" r="30" />
-          <path d="M742 78v-14M742 192v-14M692 128h-14M806 128h-14M707 93l-10-10M787 173l-10-10M777 93l10-10M697 173l10-10" />
-        </g>
-
-        {/* Mraky */}
-        <g className="sketch-drift">
-          <Cloud x={260} y={70} s={1.4} />
-        </g>
-        <g className="sketch-drift-slow">
-          <Cloud x={1040} y={210} s={1.1} />
-        </g>
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="relative mx-auto h-full max-w-7xl">
+        {/* Mrak */}
+        <svg viewBox="0 0 80 48" className="sketch-drift absolute top-8 left-[24%] w-20 text-olive-200 sm:w-24" {...stroke}>
+          <path d="M8 40c-9 0-10-13-1-15 0-11 13-15 20-8 4-10 20-11 25 0 9-2 16 6 12 14 7 2 6 10-1 10H9" />
+          <path d="M24 32c2-3 6-4 9-2" opacity="0.6" />
+        </svg>
 
         {/* Ptáci */}
-        <g className="sketch-birds">
-          <Bird x={880} y={120} s={1.3} />
-          <Bird x={922} y={98} />
-          <Bird x={950} y={132} s={0.8} />
-        </g>
+        <svg viewBox="0 0 80 40" className="sketch-birds absolute top-16 left-[52%] hidden w-16 text-olive-200 md:block" {...stroke}>
+          <path d="M2 14c5-6 10-7 14 0 4-7 9-6 14 0" />
+          <path d="M40 6c4-4 7-5 10 0 3-5 6-4 10 0" />
+          <path d="M50 28c3-3 5-4 7 0 2-4 5-3 7 0" />
+        </svg>
 
-        {/* Stan */}
-        <g transform="translate(70 726) scale(0.6)">
-          <path d="M0 92l58-88 58 88" />
-          <path d="M58 4v88M42 92l16-34 16 34" />
-          <path d="M58 4l-6-10M58 4l8-9" />
-          <path d="M-14 94h146" />
-        </g>
-      </g>
-
-      {/* Táborák – plamínky v okrové */}
-      <g transform="translate(166 749) scale(0.65)" {...stroke}>
-        <path className="text-olive-200" d="M0 46l52-14M2 32l52 14" />
-        <g className="sketch-flicker text-ochre-500/60" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
-          <path d="M27 30c-14-10-10-22-2-32 0 9 6 12 10 16 6 7 2 14-8 16Z" />
-          <path d="M26 26c-4-4-3-9 0-12 1 4 4 6 4 9 0 2-2 3-4 3Z" />
-        </g>
-      </g>
-    </svg>
+        {/* Stan s táborákem dole v rohu */}
+        <svg viewBox="0 0 140 70" className="absolute bottom-6 left-4 hidden w-32 text-olive-200 md:block lg:w-36" {...stroke}>
+          <path d="M8 62l34-52 34 52M42 10v52M33 62l9-20 9 20M42 10l-4-6M42 10l5-6M2 64h82" />
+          <path d="M96 64l32-9M97 55l32 9" />
+          <g className="sketch-flicker text-ochre-500/70" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
+            <path d="M113 54c-11-7-8-17-2-25 0 7 5 9 8 12 5 6 2 11-6 13Z" />
+          </g>
+        </svg>
+      </div>
+    </div>
   )
 }
 

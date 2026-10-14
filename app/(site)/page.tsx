@@ -72,7 +72,6 @@ export default async function HomePage() {
             {heroImage?.asset && (
               <Reveal delay={150} className="relative mx-auto w-full max-w-md lg:max-w-none">
                 <Swirl now className="absolute -top-8 -right-4 size-24 text-ochre-500 sm:size-28" />
-                <Swirl now className="absolute -bottom-6 -left-6 size-16 -scale-x-100 text-olive-500/70" />
                 <TiltCard className="animate-float">
                   <SanityImage
                     image={heroImage}
