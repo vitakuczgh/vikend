@@ -1,0 +1,141 @@
+import { CogIcon } from '@sanity/icons'
+import { defineArrayMember, defineField, defineType } from 'sanity'
+
+export const siteSettings = defineType({
+  name: 'siteSettings',
+  title: 'Nastavení webu',
+  type: 'document',
+  icon: CogIcon,
+  groups: [
+    { name: 'general', title: 'Obecné', default: true },
+    { name: 'navigation', title: 'Menu' },
+    { name: 'contact', title: 'Kontakt' },
+    { name: 'footer', title: 'Patička' },
+  ],
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Název webu',
+      description: 'Zobrazuje se v hlavičce, v záložce prohlížeče a ve vyhledávačích.',
+      type: 'string',
+      group: 'general',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'tagline',
+      title: 'Podtitul',
+      description: 'Krátká věta pod názvem v hlavičce.',
+      type: 'string',
+      group: 'general',
+    }),
+    defineField({
+      name: 'description',
+      title: 'Popis webu pro vyhledávače',
+      description: 'Jedna až dvě věty, které Google ukáže pod odkazem. Ideálně do 160 znaků.',
+      type: 'text',
+      rows: 3,
+      group: 'general',
+      validation: (rule) => rule.max(200),
+    }),
+    defineField({
+      name: 'logo',
+      title: 'Logo',
+      type: 'imageWithAlt',
+      group: 'general',
+    }),
+
+    defineField({
+      name: 'mainNavigation',
+      title: 'Hlavní menu',
+      type: 'array',
+      group: 'navigation',
+      of: [defineArrayMember({ type: 'link' })],
+    }),
+    defineField({
+      name: 'headerCta',
+      title: 'Tlačítko v hlavičce',
+      description: 'Výrazné tlačítko vpravo v menu, např. přihláška.',
+      type: 'link',
+      group: 'navigation',
+    }),
+
+    defineField({
+      name: 'contact',
+      title: 'Kontakt',
+      type: 'object',
+      group: 'contact',
+      fields: [
+        defineField({ name: 'person', title: 'Kontaktní osoba', type: 'string' }),
+        defineField({ name: 'email', title: 'E-mail', type: 'string', validation: (rule) => rule.email() }),
+        defineField({ name: 'phone', title: 'Telefon', type: 'string' }),
+        defineField({
+          name: 'phoneNote',
+          title: 'Poznámka k telefonu',
+          description: 'Např. kdy je nejlepší volat.',
+          type: 'string',
+        }),
+        defineField({ name: 'address', title: 'Adresa', type: 'text', rows: 3 }),
+      ],
+    }),
+    defineField({
+      name: 'organization',
+      title: 'Údaje o spolku',
+      type: 'object',
+      group: 'contact',
+      fields: [
+        defineField({ name: 'name', title: 'Název spolku', type: 'string' }),
+        defineField({ name: 'ico', title: 'IČO', type: 'string' }),
+        defineField({ name: 'bankAccount', title: 'Číslo účtu', type: 'string' }),
+      ],
+    }),
+    defineField({
+      name: 'socialLinks',
+      title: 'Sociální sítě',
+      type: 'array',
+      group: 'contact',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'socialLink',
+          fields: [
+            defineField({
+              name: 'platform',
+              title: 'Síť',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Facebook', value: 'facebook' },
+                  { title: 'Instagram', value: 'instagram' },
+                  { title: 'YouTube', value: 'youtube' },
+                ],
+              },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({ name: 'url', title: 'Adresa', type: 'url', validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'platform', subtitle: 'url' } },
+        }),
+      ],
+    }),
+
+    defineField({
+      name: 'footerText',
+      title: 'Text v patičce',
+      description: 'Krátké představení spolku.',
+      type: 'text',
+      rows: 3,
+      group: 'footer',
+    }),
+    defineField({
+      name: 'footerNavigation',
+      title: 'Odkazy v patičce',
+      description: 'Např. táborový řád, storno podmínky, mapa.',
+      type: 'array',
+      group: 'footer',
+      of: [defineArrayMember({ type: 'link' })],
+    }),
+  ],
+  preview: {
+    prepare: () => ({ title: 'Nastavení webu' }),
+  },
+})
