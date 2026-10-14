@@ -23,6 +23,8 @@ export const SETTINGS_QUERY = defineQuery(`
     organization,
     socialLinks[]{ _key, platform, url },
     footerText,
+    footerContactHeading,
+    footerLinksHeading,
     footerNavigation[]{ _key, ${linkFields} }
   }
 `)

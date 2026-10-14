@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta podle loga: noční les, smrky, louka, plátno stanu, rezavé vlasy a boty,
+   tyrkysové tkaničky, pampeliška a borůvky. */
+@theme {
+  --color-forest-950: #121c18;
+  --color-forest-900: #1a2a24;
+  --color-forest-800: #22372e;
+  --color-pine-700: #2c4a36;
+  --color-pine-600: #3a5f41;
+  --color-moss-500: #5c8450;
+  --color-moss-300: #a7c08c;
+  --color-moss-100: #e3ecd6;
+
+  --color-canvas-50: #fbf7ee;
+  --color-canvas-100: #f4ecda;
+  --color-canvas-200: #e8dcc0;
+  --color-bark-500: #8d8270;
+
+  --color-ember-700: #9c3a21;
+  --color-ember-600: #b9472a;
+  --color-ember-500: #d05b33;
+  --color-ember-100: #f8e2d6;
+
+  --color-teal-600: #2e6e6b;
+  --color-sun-400: #e8c64a;
+  --color-berry-500: #5a4bd6;
+
+  --color-ink: #1c2823;
+  --color-ink-soft: #4a5a52;
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-nunito), ui-rounded, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+
+  --radius-blob: 2.5rem 2rem 2.75rem 1.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas-50);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-sun-400);
+  color: var(--color-forest-950);
+}
+
+/* Jemná zrnitost jako na ilustraci loga */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

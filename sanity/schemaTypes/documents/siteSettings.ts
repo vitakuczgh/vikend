@@ -127,6 +127,20 @@ export const siteSettings = defineType({
       group: 'footer',
     }),
     defineField({
+      name: 'footerContactHeading',
+      title: 'Nadpis sloupce s kontaktem',
+      type: 'string',
+      group: 'footer',
+      initialValue: 'Kontakt',
+    }),
+    defineField({
+      name: 'footerLinksHeading',
+      title: 'Nadpis sloupce s odkazy',
+      type: 'string',
+      group: 'footer',
+      initialValue: 'Užitečné odkazy',
+    }),
+    defineField({
       name: 'footerNavigation',
       title: 'Odkazy v patičce',
       description: 'Např. táborový řád, storno podmínky, mapa.',

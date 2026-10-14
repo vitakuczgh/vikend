@@ -148,6 +148,8 @@ export type SiteSettings = {
     _key: string;
   }>;
   footerText?: string;
+  footerContactHeading?: string;
+  footerLinksHeading?: string;
   footerNavigation?: Array<
     {
       _key: string;
@@ -294,7 +296,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerNavigation[]{ _key, label, href }  }
+// Query: *[_id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerContactHeading,    footerLinksHeading,    footerNavigation[]{ _key, label, href }  }
 export type SETTINGS_QUERY_RESULT =
   | {
       title: null;
@@ -307,6 +309,8 @@ export type SETTINGS_QUERY_RESULT =
       organization: null;
       socialLinks: null;
       footerText: null;
+      footerContactHeading: null;
+      footerLinksHeading: null;
       footerNavigation: null;
     }
   | {
@@ -320,6 +324,8 @@ export type SETTINGS_QUERY_RESULT =
       organization: null;
       socialLinks: null;
       footerText: null;
+      footerContactHeading: null;
+      footerLinksHeading: null;
       footerNavigation: null;
     }
   | {
@@ -361,6 +367,8 @@ export type SETTINGS_QUERY_RESULT =
         url: string;
       }> | null;
       footerText: string | null;
+      footerContactHeading: string | null;
+      footerLinksHeading: string | null;
       footerNavigation: Array<{
         _key: string;
         label: string;
@@ -492,7 +500,7 @@ export type HOME_QUERY_RESULT =
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
+    '\n  *[_id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
     '\n  *[_id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
   }
 }

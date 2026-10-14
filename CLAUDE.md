@@ -27,6 +27,14 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 - Obrázky přes `urlFor` ze `sanity/lib/image.ts`, vždy s `alt` textem jako polem ve schématu.
 - Schémata piš pomocí `defineType` / `defineField`, s českými `title` a `description`, aby se ve Studiu dobře orientovali vedoucí tábora.
 
+## Design
+
+- Styl „příroda a dobrodružství“, hravý ale moderní. Paleta vychází z loga a je v `app/globals.css` (`@theme`): `forest`, `pine`, `moss`, `canvas`, `ember`, `teal`, `sun`, `berry`, `ink`. Nepoužívej výchozí barvy Tailwindu.
+- Fonty: `font-display` (Fredoka) nadpisy, `font-sans` (Nunito) text, `font-hand` (Caveat) ručně psané nadtitulky.
+- Sdílené komponenty v `components/`: `SanityImage`, `SmartLink` + `buttonStyles`, `Treeline` / `Hills` (přechody sekcí), `SiteHeader`, `SiteFooter`.
+- Stránky webu jsou v route group `app/(site)/` (hlavička + patička); Studio má jen kořenový layout.
+- Po změně schématu nebo GROQ dotazu spusť `npm run typegen` (generuje `sanity/types.ts`).
+
 ## Next.js 16 – na co pozor
 
 - Je zapnuté `cacheComponents`: **nepoužívej** route segment config `dynamic`, `revalidate` ani `fetchCache`. Cachování řeš přes `'use cache'` + `cacheLife`. Viz `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.

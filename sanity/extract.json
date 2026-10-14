@@ -879,6 +879,20 @@
         },
         "optional": true
       },
+      "footerContactHeading": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "footerLinksHeading": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "footerNavigation": {
         "type": "objectAttribute",
         "value": {
