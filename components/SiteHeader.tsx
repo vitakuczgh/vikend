@@ -18,7 +18,7 @@ export function SiteHeader({ settings }: { settings: SETTINGS_QUERY_RESULT }) {
               image={settings.logo}
               width={160}
               sizes="64px"
-              className="size-14 rounded-full sm:size-16"
+              className="size-14 rounded-full transition duration-500 ease-out group-hover:-rotate-12 sm:size-16"
               preload
             />
           )}

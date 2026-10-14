@@ -47,6 +47,77 @@ h4 {
   text-wrap: balance;
 }
 
+/* ---------- Pohyb a hravé detaily ---------- */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
+}
+
+@keyframes firefly {
+  0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; }
+  50% { opacity: 0.9; transform: translate(var(--fx, 14px), var(--fy, -18px)) scale(1); }
+  80% { opacity: 0.2; }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
+.firefly {
+  animation: firefly var(--fd, 6s) ease-in-out var(--fdelay, 0s) infinite;
+}
+
+/* Prvky, které se „dokreslí“ (spirály, podtržení) */
+.draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+[data-visible] .draw path,
+.draw[data-visible] path,
+.draw-now path {
+  animation: draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+
+/* Odhalení při scrollu – jen když běží JavaScript, jinak je obsah vidět hned */
+@media (scripting: enabled) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s ease,
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--delay, 0ms);
+  }
+  .reveal[data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .draw path {
+    stroke-dashoffset: 0;
+  }
+}
+
 ::selection {
   background: var(--color-ochre-100);
   color: var(--color-olive-950);

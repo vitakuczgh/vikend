@@ -27,7 +27,7 @@ export function SmartLink({ href, children, ...rest }: Props) {
 }
 
 const buttonBase =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ochre-500'
+  'group/btn inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ochre-500'
 
 export const buttonStyles = {
   primary: `${buttonBase} bg-ochre-600 text-sand-50 hover:bg-ochre-700`,
