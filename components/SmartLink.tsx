@@ -27,10 +27,10 @@ export function SmartLink({ href, children, ...rest }: Props) {
 }
 
 const buttonBase =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-display text-base font-semibold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-sun-400 active:scale-[0.97]'
+  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ochre-500'
 
 export const buttonStyles = {
-  primary: `${buttonBase} bg-ember-600 text-canvas-50 shadow-[0_4px_0_var(--color-ember-700)] hover:-translate-y-0.5 hover:bg-ember-500 hover:shadow-[0_6px_0_var(--color-ember-700)]`,
-  light: `${buttonBase} bg-canvas-50 text-forest-900 shadow-[0_4px_0_var(--color-canvas-200)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--color-canvas-200)]`,
-  outline: `${buttonBase} border-2 border-current hover:bg-current/10`,
+  primary: `${buttonBase} bg-ochre-600 text-sand-50 hover:bg-ochre-700`,
+  light: `${buttonBase} bg-sand-50 text-olive-900 hover:bg-sand-100`,
+  outline: `${buttonBase} border border-current hover:bg-current/10`,
 }

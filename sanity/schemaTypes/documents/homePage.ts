@@ -95,12 +95,12 @@ export const homePage = defineType({
                   name: 'tone',
                   title: 'Barva karty',
                   type: 'string',
-                  initialValue: 'forest',
+                  initialValue: 'olive',
                   options: {
                     list: [
-                      { title: 'Les (tmavě zelená)', value: 'forest' },
-                      { title: 'Oheň (rezavá)', value: 'ember' },
-                      { title: 'Voda (tyrkysová)', value: 'teal' },
+                      { title: 'Olivová', value: 'olive' },
+                      { title: 'Tmavá zelená', value: 'dark' },
+                      { title: 'Písková', value: 'sand' },
                     ],
                     layout: 'radio',
                   },

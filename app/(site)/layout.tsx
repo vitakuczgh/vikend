@@ -36,7 +36,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <a
         href="#obsah"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-forest-900 focus:px-5 focus:py-3 focus:text-canvas-50"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-olive-800 focus:px-5 focus:py-3 focus:text-sand-50"
       >
         {/* Text pro čtečky obrazovky, ne obsah stránky */}
         Přeskočit na obsah

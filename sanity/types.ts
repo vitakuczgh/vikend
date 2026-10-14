@@ -72,7 +72,7 @@ export type HomePage = {
       text?: string;
       link?: Link;
       image?: ImageWithAlt;
-      tone?: "forest" | "ember" | "teal";
+      tone?: "olive" | "dark" | "sand";
       _type: "pillarCard";
       _key: string;
     }>;
@@ -439,7 +439,7 @@ export type HOME_QUERY_RESULT =
           _key: string;
           title: string;
           text: string | null;
-          tone: "ember" | "forest" | "teal" | null;
+          tone: "dark" | "olive" | "sand" | null;
           link: {
             label: string;
             href: string;

@@ -355,15 +355,15 @@
                         "of": [
                           {
                             "type": "string",
-                            "value": "forest"
+                            "value": "olive"
                           },
                           {
                             "type": "string",
-                            "value": "ember"
+                            "value": "dark"
                           },
                           {
                             "type": "string",
-                            "value": "teal"
+                            "value": "sand"
                           }
                         ]
                       },

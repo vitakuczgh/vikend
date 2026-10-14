@@ -30,8 +30,8 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 
 ## Design
 
-- Styl „příroda a dobrodružství“, hravý ale moderní. Paleta vychází z loga a je v `app/globals.css` (`@theme`): `forest`, `pine`, `moss`, `canvas`, `ember`, `teal`, `sun`, `berry`, `ink`. Nepoužívej výchozí barvy Tailwindu.
-- Fonty: `font-display` (Fredoka) nadpisy, `font-sans` (Nunito) text, `font-hand` (Caveat) ručně psané nadtitulky.
+- Styl klidný a přírodní, moderní, ne příliš hravý; málo barev. Paleta je v `app/globals.css` (`@theme`): `olive` (hlavní zelená), `sand` (pozadí, písková), `ochre` (jediný akcent – hlavní tlačítka), `ink`. Nepoužívej jiné barvy ani výchozí barvy Tailwindu.
+- Fonty (obě s českou diakritikou): `font-display` (Fraunces) nadpisy a kurzívou nadtitulky, `font-sans` (Figtree) text.
 - Sdílené komponenty v `components/`: `SanityImage`, `SmartLink` + `buttonStyles`, `Treeline` / `Hills` (přechody sekcí), `SiteHeader`, `SiteFooter`.
 - Stránky webu jsou v route group `app/(site)/` (hlavička + patička); Studio má jen kořenový layout.
 - Po změně schématu nebo GROQ dotazu spusť `npm run typegen` (generuje `sanity/types.ts`).

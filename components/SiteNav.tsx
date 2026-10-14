@@ -32,7 +32,7 @@ export function SiteNav({ links, cta }: Props) {
             key={link._key}
             href={link.href}
             aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-            className="rounded-full px-4 py-2 font-display font-medium text-forest-900 transition hover:bg-moss-100 aria-[current=page]:bg-forest-900 aria-[current=page]:text-canvas-50"
+            className="rounded-full px-4 py-2 font-medium text-olive-900 transition hover:bg-olive-100 aria-[current=page]:bg-olive-100 aria-[current=page]:text-olive-950"
           >
             {link.label}
           </SmartLink>
@@ -49,7 +49,7 @@ export function SiteNav({ links, cta }: Props) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="relative z-50 grid size-12 place-items-center rounded-full bg-forest-900 text-canvas-50 lg:hidden"
+        className="relative z-50 grid size-12 place-items-center rounded-full bg-olive-700 text-sand-50 lg:hidden"
       >
         <span className="sr-only">{open ? 'Zavřít menu' : 'Otevřít menu'}</span>
         <span aria-hidden className="flex w-5 flex-col gap-1.5">
@@ -62,7 +62,7 @@ export function SiteNav({ links, cta }: Props) {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="grain fixed inset-0 z-40 overflow-y-auto bg-forest-900 px-6 pt-28 pb-10 text-canvas-50 lg:hidden"
+        className="fixed inset-0 z-40 overflow-y-auto bg-olive-700 px-6 pt-28 pb-10 text-sand-50 lg:hidden"
       >
         <nav aria-label="Mobilní menu" className="flex flex-col gap-2">
           {links.map((link) => (
@@ -71,7 +71,7 @@ export function SiteNav({ links, cta }: Props) {
               href={link.href}
               aria-current={isActive(pathname, link.href) ? 'page' : undefined}
               onClick={close}
-              className="rounded-2xl px-4 py-3 font-display text-2xl font-semibold transition hover:bg-white/10 aria-[current=page]:text-sun-400"
+              className="rounded-2xl px-4 py-3 font-display text-2xl transition hover:bg-white/10 aria-[current=page]:bg-white/10"
             >
               {link.label}
             </SmartLink>
