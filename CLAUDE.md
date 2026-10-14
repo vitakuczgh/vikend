@@ -1,0 +1,39 @@
+@AGENTS.md
+
+# Web dětského tábora [název]
+
+Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheComponents` zapnuté) + Sanity CMS se Studiem vloženým na `/studio`. Styly přes Tailwind CSS v4.
+
+## Pravidla
+
+- **Pracuj jen v této složce** (`vikend/`). Nesahej na soubory mimo ni.
+- **Žádný obsah natvrdo v kódu.** Všechno, co vidí návštěvník (texty, nadpisy, termíny, ceny, kontakty, fotky, menu, patička, SEO titulky a popisy), musí jít upravit ve Studiu. Když potřebuješ nový obsah, nejdřív přidej nebo rozšiř schéma v Sanity, teprve potom komponentu, která ho vykreslí. V kódu smí zůstat jen technické řetězce (třídy, klíče, aria atributy navázané na data) a fallbacky pro prázdný stav.
+- **Po každé hotové části commitni.** Jeden ucelený krok (nové schéma + jeho stránka, oprava, nastavení) = jeden commit s popisnou zprávou. Necommituj rozbitý stav: před commitem musí projít `npm run lint` a stránka se musí načíst.
+- `.env.local` se necommituje (je v `.gitignore`).
+
+## Struktura
+
+- `app/` – stránky webu (App Router)
+- `app/studio/[[...tool]]/page.tsx` – Sanity Studio na `/studio`
+- `sanity.config.ts` – konfigurace Studia (`basePath: '/studio'`)
+- `sanity/schemaTypes/` – schémata obsahu; každý typ ve vlastním souboru, registrace v `index.ts`
+- `sanity/structure.ts` – uspořádání levého menu ve Studiu (jednorázové dokumenty jako nastavení webu sem dávej jako singletony)
+- `sanity/lib/client.ts`, `live.ts`, `image.ts` – klient, `sanityFetch` / `<SanityLive />`, URL obrázků
+- `sanity/env.ts` – načítá `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`
+
+## Práce s obsahem
+
+- Data načítej přes `sanityFetch` z `sanity/lib/live.ts` a GROQ dotazy pojmenované pomocí `defineQuery` z `next-sanity`.
+- Obrázky přes `urlFor` ze `sanity/lib/image.ts`, vždy s `alt` textem jako polem ve schématu.
+- Schémata piš pomocí `defineType` / `defineField`, s českými `title` a `description`, aby se ve Studiu dobře orientovali vedoucí tábora.
+
+## Next.js 16 – na co pozor
+
+- Je zapnuté `cacheComponents`: **nepoužívej** route segment config `dynamic`, `revalidate` ani `fetchCache`. Cachování řeš přes `'use cache'` + `cacheLife`. Viz `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
+- Před psaním kódu si ověř API v `node_modules/next/dist/docs/` (viz AGENTS.md).
+
+## Příkazy
+
+- `npm run dev` – vývojový server (web na http://localhost:3000, Studio na http://localhost:3000/studio)
+- `npm run build` – produkční build
+- `npm run lint` – ESLint
