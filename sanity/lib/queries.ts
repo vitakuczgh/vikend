@@ -106,7 +106,7 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
     coverImage{ ${imageFields} },
     documents[]{ ${fileFields} },
     gallery[]{ ${galleryFields} },
-    "team": team[]->[active != false]{ ${teamFields} }
+    "team": team[]->[defined(_id) && active != false]{ ${teamFields} }
   },
   "campTeam": *[_type == "teamMember" && active != false && "camp" in sections] | order(order asc, name asc){ ${teamFields} },
   "past": *[_type == "campSeason"] | order(year desc)[1...100]{

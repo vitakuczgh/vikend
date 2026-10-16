@@ -33,7 +33,8 @@ export default async function CampPage() {
   const { page, current, past } = data
   if (!page) return null
   // Tým letošního ročníku, a když není vyplněný, všichni vedoucí tábora
-  const team = current?.team?.length ? current.team : data.campTeam
+  const seasonTeam = (current?.team ?? []).filter((member) => member?._id)
+  const team = seasonTeam.length ? seasonTeam : data.campTeam
 
   const nav = [
     current && page.currentSection?.title && { id: ids.current, label: page.currentSection.title },
