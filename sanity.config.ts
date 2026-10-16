@@ -36,6 +36,8 @@ const contextTemplateIds = new Set(contextTemplates.map((template) => template.i
 export default defineConfig({
   basePath: '/studio',
   title: 'Víkend z.s.',
+  // Přihlášení přes token (ne cookie), aby Studio mohlo prokázat webu, kdo posílá připomínky
+  auth: {loginMethod: 'token'},
   projectId,
   dataset,
   // Add and edit the content schema in the './sanity/schemaTypes' folder

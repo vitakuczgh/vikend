@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Container,
+  Dialog,
   Flex,
   Grid,
   Heading,
@@ -132,6 +133,18 @@ export function RegistrationsTool() {
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
+  const [confirmBulk, setConfirmBulk] = useState(false)
+
+  /** Volání API webu s přihlašovacím tokenem Studia (web ověří, že jde o člena projektu). */
+  async function callAdmin<T>(path: string, body: unknown): Promise<{ status: number; data: T }> {
+    const token = baseClient.config().token
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    })
+    return { status: response.status, data: (await response.json().catch(() => ({}))) as T }
+  }
 
   const source = sources?.find((item) => item._id === sourceId) ?? null
 
@@ -225,8 +238,33 @@ export function RegistrationsTool() {
     }
   }
 
+  type ReminderResult = { sent?: number; skipped?: number; failed?: { id: string; error: string }[]; error?: string }
+
+  async function sendReminders(ids: string[]) {
+    const { status, data } = await callAdmin<ReminderResult>('/api/admin/reminders', { ids })
+    if (status === 503) return 'not-configured' as const
+    if (status !== 200) {
+      toast.push({ status: 'error', title: 'Připomínky se nepodařilo odeslat', description: data.error })
+      return 'error' as const
+    }
+    const failed = data.failed?.length ?? 0
+    toast.push({
+      status: failed ? 'warning' : 'success',
+      title: `Odesláno připomínek: ${data.sent ?? 0}`,
+      description: [failed && `Nepovedlo se: ${failed}`, data.skipped && `Přeskočeno (zaplaceno/bez e-mailu): ${data.skipped}`]
+        .filter(Boolean)
+        .join(' · ') || undefined,
+    })
+    return 'ok' as const
+  }
+
   async function remind(item: Registration) {
     if (!item.email) return
+    setBusy(`remind-${item._id}`)
+    const result = await sendReminders([idOf(item)])
+    setBusy(null)
+    if (result !== 'not-configured') return
+    // Záloha: dokud není nastavený Resend, otevře se e-mailový klient
     const { remaining } = amounts(item, source?.price ?? null)
     const values = {
       jmeno: item.name.trim(),
@@ -253,6 +291,18 @@ export function RegistrationsTool() {
       .set({ 'payment.lastReminderAt': new Date().toISOString() })
       .commit()
       .catch(() => undefined)
+  }
+
+  const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.email)
+
+  async function remindAllUnpaid() {
+    setConfirmBulk(false)
+    setBusy('bulk')
+    const result = await sendReminders(unpaidActive.map(idOf))
+    setBusy(null)
+    if (result === 'not-configured') {
+      toast.push({ status: 'warning', title: 'Hromadné připomínky půjdou, až bude nastavené odesílání e-mailů (Resend).' })
+    }
   }
 
   async function copyUnpaidEmails() {
@@ -351,6 +401,14 @@ export function RegistrationsTool() {
               disabled={!stats.unpaid}
               onClick={copyUnpaidEmails}
             />
+            <Button
+              icon={EnvelopeIcon}
+              tone="caution"
+              text={`Připomenout všem nezaplaceným (${unpaidActive.length})`}
+              disabled={!unpaidActive.length}
+              loading={busy === 'bulk'}
+              onClick={() => setConfirmBulk(true)}
+            />
           </Flex>
 
           <Card radius={3} border overflow="auto">
@@ -441,12 +499,13 @@ export function RegistrationsTool() {
                         <td style={{ ...cell(), textAlign: 'right', whiteSpace: 'nowrap' }}>
                           {!isPaid(item) && !isCancelled(item) && (
                             <Flex gap={2} justify="flex-end">
-                              <Tooltip content={<Box padding={2}><Text size={1}>Otevře e-mail s připomínkou</Text></Box>} portal>
+                              <Tooltip content={<Box padding={2}><Text size={1}>Pošle e-mail s platebními údaji a QR kódem</Text></Box>} portal>
                                 <Button
                                   icon={EnvelopeIcon}
                                   mode="ghost"
                                   text="Připomenout"
                                   disabled={!item.email}
+                                  loading={busy === `remind-${item._id}`}
                                   onClick={() => remind(item)}
                                 />
                               </Tooltip>
@@ -469,6 +528,27 @@ export function RegistrationsTool() {
           </Card>
         </Stack>
       </Container>
+      {confirmBulk && (
+        <Dialog
+          id="confirm-bulk-reminder"
+          header="Poslat připomínku všem nezaplaceným?"
+          onClose={() => setConfirmBulk(false)}
+          width={1}
+          footer={
+            <Flex gap={2} justify="flex-end" padding={3}>
+              <Button mode="ghost" text="Zrušit" onClick={() => setConfirmBulk(false)} />
+              <Button tone="caution" icon={EnvelopeIcon} text={`Odeslat ${unpaidActive.length} e-mailů`} onClick={remindAllUnpaid} />
+            </Flex>
+          }
+        >
+          <Box padding={4}>
+            <Text>
+              Každý dostane e-mail s částkou, variabilním symbolem a QR kódem ({source?.label}). Text připomínky upravíte v
+              Nastavení webu → Přihlášky.
+            </Text>
+          </Box>
+        </Dialog>
+      )}
     </Box>
   )
 }
