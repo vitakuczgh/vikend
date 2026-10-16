@@ -25,3 +25,19 @@ export const eventStatuses = [
 export function labelFor(list: { title: string; value: string }[], value: string | undefined) {
   return list.find((item) => item.value === value)?.title ?? ''
 }
+
+// Volby z přihlášky na tábor (sdílí je Studio i formulář na webu)
+
+export const insurers = [
+  { title: '111 VZP', value: '111' },
+  { title: '201 VOZP', value: '201' },
+  { title: '205 ČPZP', value: '205' },
+  { title: '207 OZP', value: '207' },
+  { title: '209 ZP Škoda', value: '209' },
+  { title: '211 ZP MV ČR', value: '211' },
+  { title: '213 RBP', value: '213' },
+]
+
+export const grades = ['1.', '2.', '3.', '4.', '5.', '6. / prima', '7. / sekunda', '8. / tercie', '9. / kvarta', 'střední škola']
+
+export const relations = ['Matka', 'Otec', 'Babička', 'Dědeček', 'Opatrovník', 'Jiný zákonný zástupce']

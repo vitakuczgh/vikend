@@ -151,6 +151,51 @@ export const siteSettings = defineType({
     }),
 
     defineField({
+      name: 'registrationForm',
+      title: 'Přihláška na tábor (web)',
+      type: 'object',
+      group: 'registrations',
+      fields: [
+        defineField({
+          name: 'intro',
+          title: 'Text nad formulářem',
+          type: 'text',
+          rows: 3,
+        }),
+        defineField({
+          name: 'closedTitle',
+          title: 'Nadpis, když přihlášky nejsou otevřené',
+          type: 'string',
+          initialValue: 'Přihlášky zatím nepřijímáme',
+        }),
+        defineField({
+          name: 'closedText',
+          title: 'Text, když přihlášky nejsou otevřené',
+          type: 'text',
+          rows: 3,
+        }),
+        defineField({
+          name: 'successTitle',
+          title: 'Nadpis po odeslání',
+          type: 'string',
+          initialValue: 'Děkujeme, přihláška je odeslaná!',
+        }),
+        defineField({
+          name: 'successText',
+          title: 'Text po odeslání',
+          description: 'Pod textem se automaticky zobrazí platební údaje (částka, účet, variabilní symbol).',
+          type: 'text',
+          rows: 4,
+        }),
+        defineField({
+          name: 'gdprText',
+          title: 'Text souhlasu se zpracováním osobních údajů',
+          type: 'text',
+          rows: 3,
+        }),
+      ],
+    }),
+    defineField({
       name: 'paymentReminder',
       title: 'Připomínka platby (e-mail)',
       description:

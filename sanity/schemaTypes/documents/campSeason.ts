@@ -84,7 +84,20 @@ export const campSeason = defineType({
       group: 'registration',
       initialValue: false,
     }),
-    defineField({ name: 'capacity', title: 'Kapacita (dětí)', type: 'number', group: 'registration' }),
+    defineField({
+      name: 'capacity',
+      title: 'Kapacita (dětí)',
+      description: 'Po naplnění se další přihlášky uloží jako náhradníci.',
+      type: 'number',
+      group: 'registration',
+    }),
+    defineField({
+      name: 'childQuestion',
+      title: 'Otázka pro táborníka v přihlášce',
+      description: 'Nepovinná otázka k tématu, např. „Kterou Disney pohádku máš nejraději a proč?“',
+      type: 'string',
+      group: 'registration',
+    }),
     defineField({
       name: 'pricing',
       title: 'Cena',

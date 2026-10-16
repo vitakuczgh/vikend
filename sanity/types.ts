@@ -328,6 +328,7 @@ export type CampSeason = {
   };
   registrationOpen?: boolean;
   capacity?: number;
+  childQuestion?: string;
   pricing?: {
     price?: number;
     earlyPrice?: number;
@@ -489,6 +490,14 @@ export type SiteSettings = {
       _key: string;
     } & Link
   >;
+  registrationForm?: {
+    intro?: string;
+    closedTitle?: string;
+    closedText?: string;
+    successTitle?: string;
+    successText?: string;
+    gdprText?: string;
+  };
   paymentReminder?: {
     subject?: string;
     body?: string;
@@ -788,11 +797,52 @@ export type HOME_QUERY_RESULT = {
   } | null;
 } | null;
 
+// Source: sanity/lib/queries.ts
+// Variable: CAMP_REGISTRATION_PAGE_QUERY
+// Query: {  "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{    year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }  },  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    registrationForm,    "bankAccount": organization.bankAccount,    "contactEmail": contact.email,    "contactPhone": contact.phone  }}
+export type CAMP_REGISTRATION_PAGE_QUERY_RESULT = {
+  season: {
+    year: number;
+    theme: string | null;
+    summary: string | null;
+    startDate: string | null;
+    endDate: string | null;
+    place: string | null;
+    ageRange: {
+      from?: number;
+      to?: number;
+    } | null;
+    capacity: number | null;
+    childQuestion: string | null;
+    pricing: {
+      price: number | null;
+      earlyPrice: number | null;
+      earlyPriceUntil: string | null;
+      siblingDiscount: number | null;
+      note: string | null;
+    } | null;
+  } | null;
+  settings: {
+    registrationForm: {
+      intro?: string;
+      closedTitle?: string;
+      closedText?: string;
+      successTitle?: string;
+      successText?: string;
+      gdprText?: string;
+    } | null;
+    bankAccount: string | null;
+    contactEmail: string | null;
+    contactPhone: string | null;
+  } | null;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
     '\n  *[_type == "homePage" && _id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
+    '{\n  "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{\n    year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    registrationForm,\n    "bankAccount": organization.bankAccount,\n    "contactEmail": contact.email,\n    "contactPhone": contact.phone\n  }\n}': CAMP_REGISTRATION_PAGE_QUERY_RESULT;
   }
 }

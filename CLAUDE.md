@@ -8,7 +8,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 
 - **Pracuj jen v této složce** (`vikend/`). Nesahej na soubory mimo ni.
 - **Žádný obsah natvrdo v kódu.** Všechno, co vidí návštěvník (texty, nadpisy, termíny, ceny, kontakty, fotky, menu, patička, SEO titulky a popisy), musí jít upravit ve Studiu. Když potřebuješ nový obsah, nejdřív přidej nebo rozšiř schéma v Sanity, teprve potom komponentu, která ho vykreslí. V kódu smí zůstat jen technické řetězce (třídy, klíče, aria atributy navázané na data) a fallbacky pro prázdný stav.
-  - **Výjimka:** texty, které se mění jen výjimečně, mohou být přímo v kódu – **táborový řád** a **storno podmínky**. Tým, historie ročníků a vše ostatní patří do Studia.
+  - **Výjimka:** texty, které se mění jen výjimečně, mohou být přímo v kódu – **táborový řád**, **storno podmínky** a **popisky polí a chybové hlášky formulářů**. Úvodní text, poděkování, souhlas GDPR a otázka pro táborníka jsou ve Studiu. Tým, historie ročníků a vše ostatní patří do Studia.
 - **Po každé hotové části commitni.** Jeden ucelený krok (nové schéma + jeho stránka, oprava, nastavení) = jeden commit s popisnou zprávou. Necommituj rozbitý stav: před commitem musí projít `npm run lint` a stránka se musí načíst.
 - `.env.local` se necommituje (je v `.gitignore`).
 
@@ -21,7 +21,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 - `sanity/structure.ts` – uspořádání levého menu ve Studiu (jednorázové dokumenty jako nastavení webu sem dávej jako singletony)
 - `sanity/lib/client.ts`, `live.ts`, `image.ts` – klient, `sanityFetch` / `<SanityLive />`, URL obrázků
 - `sanity/env.ts` – načítá `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`
-- Dataset `production` je **soukromý** (přihlášky s osobními údaji dětí). Web čte přes `SANITY_API_READ_TOKEN` (role Viewer) v `sanity/lib/client.ts`, který je jen pro server (`server-only`). Token nikdy neposílej do prohlížeče a nepoužívej `NEXT_PUBLIC_` prefix.
+- Dataset `production` je **soukromý** (přihlášky s osobními údaji dětí). Web čte přes `SANITY_API_READ_TOKEN` (role Viewer) v `sanity/lib/client.ts`, který je jen pro server (`server-only`). Token nikdy neposílej do prohlížeče a nepoužívej `NEXT_PUBLIC_` prefix. Zápis (ukládání přihlášek) jde přes `sanity/lib/writeClient.ts` se `SANITY_API_WRITE_TOKEN` (role Editor) – jen v Server Actions.
 
 ## Práce s obsahem
 

@@ -62,3 +62,16 @@ export const HOME_QUERY = defineQuery(`
     }
   }
 `)
+
+export const CAMP_REGISTRATION_PAGE_QUERY = defineQuery(`{
+  "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{
+    year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,
+    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }
+  },
+  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
+    registrationForm,
+    "bankAccount": organization.bankAccount,
+    "contactEmail": contact.email,
+    "contactPhone": contact.phone
+  }
+}`)
