@@ -107,3 +107,36 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
   },
   "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle
 }`)
+
+const erasmusFields = /* groq */ `
+  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,
+  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,
+  partners[]{ _key, name, country, url },
+  coverImage{ ${imageFields} },
+  gallery[]{ ${galleryFields} }
+`
+
+export const ERASMUS_PAGE_QUERY = defineQuery(`{
+  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{
+    hero{ eyebrow, title, text, image{ ${imageFields} } },
+    seoDescription, about, euNotice, emptyText,
+    currentSection, hostingSection, sendingSection
+  },
+  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){ ${erasmusFields} },
+  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){ ${erasmusFields} },
+  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){ ${erasmusFields} }
+}`)
+
+const adultEventFields = /* groq */ `
+  _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,
+  coverImage{ ${imageFields} },
+  gallery[]{ ${galleryFields} }
+`
+
+export const ADULTS_PAGE_QUERY = defineQuery(`{
+  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{
+    hero{ eyebrow, title, text, image{ ${imageFields} } },
+    seoDescription, retreatSection, campSection, emptyText
+  },
+  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ ${adultEventFields} }
+}`)

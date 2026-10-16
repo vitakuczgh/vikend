@@ -106,6 +106,13 @@ export const erasmusPage = defineType({
       group: 'hero',
     }),
     defineField({ name: 'currentSection', title: 'Sekce: aktuální projekty', type: 'sectionIntro', group: 'sections' }),
+    defineField({
+      name: 'emptyText',
+      title: 'Text, když není vypsaná žádná výměna',
+      type: 'string',
+      group: 'sections',
+      initialValue: 'Momentálně nemáme vypsanou žádnou výměnu. Sledujte nás, nové projekty přidáváme průběžně.',
+    }),
     defineField({ name: 'hostingSection', title: 'Sekce: námi pořádané', type: 'sectionIntro', group: 'sections' }),
     defineField({ name: 'sendingSection', title: 'Sekce: kam jsme vyslali', type: 'sectionIntro', group: 'sections' }),
   ],
