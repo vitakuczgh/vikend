@@ -15,11 +15,68 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: sanity/extract.json
+export type Payment = {
+  _type: "payment";
+  status: "unpaid" | "partial" | "paid" | "refunded";
+  amountDue?: number;
+  amountPaid?: number;
+  paidAt?: string;
+  variableSymbol?: string;
+  note?: string;
+};
+
+export type LocaleBlockContent = {
+  _type: "localeBlockContent";
+  cs?: BlockContent;
+  en?: BlockContent;
+};
+
+export type LocaleText = {
+  _type: "localeText";
+  cs?: string;
+  en?: string;
+};
+
+export type LocaleString = {
+  _type: "localeString";
+  cs: string;
+  en?: string;
+};
+
+export type BlockContent = Array<{
+  children?: Array<{
+    marks?: Array<string>;
+    text?: string;
+    _type: "span";
+    _key: string;
+  }>;
+  style?: "normal" | "h3" | "blockquote";
+  listItem?: "bullet" | "number";
+  markDefs?: Array<{
+    href?: string;
+    _type: "link";
+    _key: string;
+  }>;
+  level?: number;
+  _type: "block";
+  _key: string;
+}>;
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type GalleryImage = {
+  _type: "galleryImage";
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  caption?: string;
+  alt?: string;
 };
 
 export type ImageWithAlt = {
@@ -35,6 +92,281 @@ export type Link = {
   _type: "link";
   label: string;
   href: string;
+};
+
+export type TeamMember = {
+  _id: string;
+  _type: "teamMember";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  nickname?: string;
+  role?: string;
+  sections?: Array<string>;
+  photo?: ImageWithAlt;
+  quote?: string;
+  active?: boolean;
+  order?: number;
+};
+
+export type AdultEventReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "adultEvent";
+};
+
+export type AdultRegistration = {
+  _id: string;
+  _type: "adultRegistration";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  event: AdultEventReference;
+  status: "new" | "confirmed" | "waitlist" | "cancelled";
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  birthDate?: string;
+  note?: string;
+  internalNote?: string;
+  gdprConsent?: boolean;
+  submittedAt?: string;
+  payment?: Payment;
+};
+
+export type AdultEvent = {
+  _id: string;
+  _type: "adultEvent";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  kind?: "camp" | "weekend" | "trip" | "other";
+  status: "planned" | "open" | "full" | "finished" | "cancelled";
+  startDate?: string;
+  endDate?: string;
+  place?: string;
+  registrationOpen?: boolean;
+  capacity?: number;
+  price?: number;
+  priceNote?: string;
+  summary?: string;
+  description?: BlockContent;
+  coverImage?: ImageWithAlt;
+  gallery?: Array<
+    {
+      _key: string;
+    } & GalleryImage
+  >;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
+};
+
+export type ErasmusProjectReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "erasmusProject";
+};
+
+export type ErasmusApplication = {
+  _id: string;
+  _type: "erasmusApplication";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  project: ErasmusProjectReference;
+  status: "new" | "accepted" | "waitlist" | "rejected" | "cancelled";
+  firstName: string;
+  lastName: string;
+  birthDate?: string;
+  email: string;
+  phone?: string;
+  city?: string;
+  englishLevel?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+  motivation?: string;
+  healthNotes?: string;
+  internalNote?: string;
+  gdprConsent?: boolean;
+  submittedAt?: string;
+};
+
+export type ErasmusProject = {
+  _id: string;
+  _type: "erasmusProject";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: LocaleString;
+  slug: Slug;
+  role: "hosting" | "sending";
+  status: "planned" | "open" | "full" | "finished" | "cancelled";
+  country?: LocaleString;
+  city?: string;
+  startDate?: string;
+  endDate?: string;
+  ageRange?: {
+    from?: number;
+    to?: number;
+  };
+  participants?: number;
+  partners?: Array<{
+    name: string;
+    country?: string;
+    url?: string;
+    _type: "partner";
+    _key: string;
+  }>;
+  summary?: LocaleText;
+  description?: LocaleBlockContent;
+  coverImage?: ImageWithAlt;
+  projectNumber?: string;
+  externalUrl?: string;
+  applicationsOpen?: boolean;
+  applicationDeadline?: string;
+  capacity?: number;
+  costInfo?: LocaleText;
+  gallery?: Array<
+    {
+      _key: string;
+    } & GalleryImage
+  >;
+};
+
+export type CampSeasonReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "campSeason";
+};
+
+export type CampRegistration = {
+  _id: string;
+  _type: "campRegistration";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  season: CampSeasonReference;
+  status: "new" | "confirmed" | "waitlist" | "cancelled";
+  firstName: string;
+  lastName: string;
+  birthDate: string;
+  birthNumber?: string;
+  insurance?: "111" | "201" | "205" | "207" | "209" | "211" | "213";
+  school?: string;
+  grade?:
+    | "1."
+    | "2."
+    | "3."
+    | "4."
+    | "5."
+    | "6. / prima"
+    | "7. / sekunda"
+    | "8. / tercie"
+    | "9. / kvarta"
+    | "st\u0159edn\xED \u0161kola";
+  siblings?: string;
+  healthNotes?: string;
+  guardianFirstName: string;
+  guardianLastName: string;
+  guardianRelation?:
+    | "Matka"
+    | "Otec"
+    | "Babi\u010Dka"
+    | "D\u011Bde\u010Dek"
+    | "Opatrovn\xEDk"
+    | "Jin\xFD z\xE1konn\xFD z\xE1stupce";
+  email: string;
+  phone: string;
+  address?: string;
+  payment?: Payment;
+  invoice?: string;
+  insuranceConfirmation?: boolean;
+  note?: string;
+  childAnswer?: string;
+  internalNote?: string;
+  consents?: {
+    rules?: boolean;
+    cancellation?: boolean;
+    gdpr?: boolean;
+  };
+  submittedAt?: string;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type CampSeason = {
+  _id: string;
+  _type: "campSeason";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  year: number;
+  theme?: string;
+  status: "planned" | "open" | "full" | "finished" | "cancelled";
+  startDate?: string;
+  endDate?: string;
+  place?: string;
+  ageRange?: {
+    from?: number;
+    to?: number;
+  };
+  registrationOpen?: boolean;
+  capacity?: number;
+  pricing?: {
+    price?: number;
+    earlyPrice?: number;
+    earlyPriceUntil?: string;
+    siblingDiscount?: number;
+    note?: string;
+  };
+  summary?: string;
+  description?: BlockContent;
+  coverImage?: ImageWithAlt;
+  documents?: Array<{
+    title: string;
+    file: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
+    _type: "downloadFile";
+    _key: string;
+  }>;
+  gallery?: Array<
+    {
+      _key: string;
+    } & GalleryImage
+  >;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type HomePage = {
@@ -157,22 +489,6 @@ export type SiteSettings = {
   >;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
   background?: string;
@@ -270,20 +586,32 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | Payment
+  | LocaleBlockContent
+  | LocaleText
+  | LocaleString
+  | BlockContent
   | SanityImageAssetReference
+  | GalleryImage
   | ImageWithAlt
   | Link
-  | HomePage
-  | SiteSettings
+  | TeamMember
+  | AdultEventReference
+  | AdultRegistration
+  | AdultEvent
+  | Slug
+  | ErasmusProjectReference
+  | ErasmusApplication
+  | ErasmusProject
+  | CampSeasonReference
+  | CampRegistration
+  | SanityFileAssetReference
+  | CampSeason
   | SanityImageCrop
   | SanityImageHotspot
+  | HomePage
+  | SiteSettings
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -291,48 +619,119 @@ export type AllSanitySchemaTypes =
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
-  | Geopoint
-  | Slug;
+  | Geopoint;
 
 // Source: sanity/lib/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerContactHeading,    footerLinksHeading,    footerNavigation[]{ _key, label, href }  }
-export type SETTINGS_QUERY_RESULT =
-  | {
-      title: null;
-      tagline: null;
-      description: null;
-      logo: null;
-      mainNavigation: null;
-      headerCta: null;
-      contact: null;
-      organization: null;
-      socialLinks: null;
-      footerText: null;
-      footerContactHeading: null;
-      footerLinksHeading: null;
-      footerNavigation: null;
-    }
-  | {
-      title: string | null;
-      tagline: null;
-      description: string | null;
-      logo: null;
-      mainNavigation: null;
-      headerCta: null;
-      contact: null;
-      organization: null;
-      socialLinks: null;
-      footerText: null;
-      footerContactHeading: null;
-      footerLinksHeading: null;
-      footerNavigation: null;
-    }
-  | {
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerContactHeading,    footerLinksHeading,    footerNavigation[]{ _key, label, href }  }
+export type SETTINGS_QUERY_RESULT = {
+  title: string;
+  tagline: string | null;
+  description: string | null;
+  logo: {
+    asset: SanityImageAssetReference | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+    lqip: string | null;
+    dimensions: SanityImageDimensions | null;
+  } | null;
+  mainNavigation: Array<{
+    _key: string;
+    label: string;
+    href: string;
+  }> | null;
+  headerCta: {
+    label: string;
+    href: string;
+  } | null;
+  contact: {
+    person?: string;
+    email?: string;
+    phone?: string;
+    phoneNote?: string;
+    address?: string;
+  } | null;
+  organization: {
+    name?: string;
+    ico?: string;
+    bankAccount?: string;
+  } | null;
+  socialLinks: Array<{
+    _key: string;
+    platform: "facebook" | "instagram" | "youtube";
+    url: string;
+  }> | null;
+  footerText: string | null;
+  footerContactHeading: string | null;
+  footerLinksHeading: string | null;
+  footerNavigation: Array<{
+    _key: string;
+    label: string;
+    href: string;
+  }> | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: HOME_QUERY
+// Query: *[_type == "homePage" && _id == "homePage"][0]{    hero{      eyebrow, title, text,      primaryCta{ label, href },      secondaryCta{ label, href },      image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }    },    highlight{      eyebrow, title, text,      facts[]{ _key, label, value },      cta{ label, href },      image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }    },    pillars{      title, text,      cards[]{        _key, title, text, tone,        link{ label, href },        image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }      }    },    about{      eyebrow, title, text,      stats[]{ _key, value, label },      link{ label, href }    },    closingCta{      title, text,      cta{ label, href }    }  }
+export type HOME_QUERY_RESULT = {
+  hero: {
+    eyebrow: string | null;
+    title: string;
+    text: string | null;
+    primaryCta: {
+      label: string;
+      href: string;
+    } | null;
+    secondaryCta: {
+      label: string;
+      href: string;
+    } | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  } | null;
+  highlight: {
+    eyebrow: string | null;
+    title: string | null;
+    text: string | null;
+    facts: Array<{
+      _key: string;
+      label: string;
+      value: string;
+    }> | null;
+    cta: {
+      label: string;
+      href: string;
+    } | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  } | null;
+  pillars: {
+    title: string | null;
+    text: string | null;
+    cards: Array<{
+      _key: string;
       title: string;
-      tagline: string | null;
-      description: string | null;
-      logo: {
+      text: string | null;
+      tone: "dark" | "olive" | "sand" | null;
+      link: {
+        label: string;
+        href: string;
+      } | null;
+      image: {
         asset: SanityImageAssetReference | null;
         hotspot: SanityImageHotspot | null;
         crop: SanityImageCrop | null;
@@ -340,167 +739,54 @@ export type SETTINGS_QUERY_RESULT =
         lqip: string | null;
         dimensions: SanityImageDimensions | null;
       } | null;
-      mainNavigation: Array<{
+    }> | null;
+  } | null;
+  about: {
+    eyebrow: string | null;
+    title: string | null;
+    text: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
         _key: string;
-        label: string;
-        href: string;
-      }> | null;
-      headerCta: {
-        label: string;
-        href: string;
-      } | null;
-      contact: {
-        person?: string;
-        email?: string;
-        phone?: string;
-        phoneNote?: string;
-        address?: string;
-      } | null;
-      organization: {
-        name?: string;
-        ico?: string;
-        bankAccount?: string;
-      } | null;
-      socialLinks: Array<{
+      }>;
+      style?: "normal";
+      listItem?: never;
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
         _key: string;
-        platform: "facebook" | "instagram" | "youtube";
-        url: string;
-      }> | null;
-      footerText: string | null;
-      footerContactHeading: string | null;
-      footerLinksHeading: string | null;
-      footerNavigation: Array<{
-        _key: string;
-        label: string;
-        href: string;
-      }> | null;
-    }
-  | null;
-
-// Source: sanity/lib/queries.ts
-// Variable: HOME_QUERY
-// Query: *[_id == "homePage"][0]{    hero{      eyebrow, title, text,      primaryCta{ label, href },      secondaryCta{ label, href },      image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }    },    highlight{      eyebrow, title, text,      facts[]{ _key, label, value },      cta{ label, href },      image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }    },    pillars{      title, text,      cards[]{        _key, title, text, tone,        link{ label, href },        image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }      }    },    about{      eyebrow, title, text,      stats[]{ _key, value, label },      link{ label, href }    },    closingCta{      title, text,      cta{ label, href }    }  }
-export type HOME_QUERY_RESULT =
-  | {
-      hero: null;
-      highlight: null;
-      pillars: null;
-      about: null;
-      closingCta: null;
-    }
-  | {
-      hero: {
-        eyebrow: string | null;
-        title: string;
-        text: string | null;
-        primaryCta: {
-          label: string;
-          href: string;
-        } | null;
-        secondaryCta: {
-          label: string;
-          href: string;
-        } | null;
-        image: {
-          asset: SanityImageAssetReference | null;
-          hotspot: SanityImageHotspot | null;
-          crop: SanityImageCrop | null;
-          alt: string | null;
-          lqip: string | null;
-          dimensions: SanityImageDimensions | null;
-        } | null;
-      } | null;
-      highlight: {
-        eyebrow: string | null;
-        title: string | null;
-        text: string | null;
-        facts: Array<{
-          _key: string;
-          label: string;
-          value: string;
-        }> | null;
-        cta: {
-          label: string;
-          href: string;
-        } | null;
-        image: {
-          asset: SanityImageAssetReference | null;
-          hotspot: SanityImageHotspot | null;
-          crop: SanityImageCrop | null;
-          alt: string | null;
-          lqip: string | null;
-          dimensions: SanityImageDimensions | null;
-        } | null;
-      } | null;
-      pillars: {
-        title: string | null;
-        text: string | null;
-        cards: Array<{
-          _key: string;
-          title: string;
-          text: string | null;
-          tone: "dark" | "olive" | "sand" | null;
-          link: {
-            label: string;
-            href: string;
-          } | null;
-          image: {
-            asset: SanityImageAssetReference | null;
-            hotspot: SanityImageHotspot | null;
-            crop: SanityImageCrop | null;
-            alt: string | null;
-            lqip: string | null;
-            dimensions: SanityImageDimensions | null;
-          } | null;
-        }> | null;
-      } | null;
-      about: {
-        eyebrow: string | null;
-        title: string | null;
-        text: Array<{
-          children?: Array<{
-            marks?: Array<string>;
-            text?: string;
-            _type: "span";
-            _key: string;
-          }>;
-          style?: "normal";
-          listItem?: never;
-          markDefs?: Array<{
-            href?: string;
-            _type: "link";
-            _key: string;
-          }>;
-          level?: number;
-          _type: "block";
-          _key: string;
-        }> | null;
-        stats: Array<{
-          _key: string;
-          value: string;
-          label: string;
-        }> | null;
-        link: {
-          label: string;
-          href: string;
-        } | null;
-      } | null;
-      closingCta: {
-        title: string | null;
-        text: string | null;
-        cta: {
-          label: string;
-          href: string;
-        } | null;
-      } | null;
-    }
-  | null;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }> | null;
+    stats: Array<{
+      _key: string;
+      value: string;
+      label: string;
+    }> | null;
+    link: {
+      label: string;
+      href: string;
+    } | null;
+  } | null;
+  closingCta: {
+    title: string | null;
+    text: string | null;
+    cta: {
+      label: string;
+      href: string;
+    } | null;
+  } | null;
+} | null;
 
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
-    '\n  *[_id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
+    '\n  *[_type == "homePage" && _id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
   }
 }

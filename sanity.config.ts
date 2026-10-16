@@ -16,6 +16,22 @@ import {structure} from './sanity/structure'
 // Singletony se nedají duplikovat, mazat ani vytvářet znovu
 const singletonActions = new Set(['publish', 'discardChanges', 'restore'])
 
+// Šablony, které předvyplní ročník / akci, když přihlášku zakládáte přímo v jejím seznamu
+const refTemplate = (id: string, schemaType: string, field: string, title: string) => ({
+  id,
+  title,
+  schemaType,
+  parameters: [{name: 'refId', type: 'string'}],
+  value: ({refId}: {refId: string}) => ({[field]: {_type: 'reference', _ref: refId}}),
+})
+
+const contextTemplates = [
+  refTemplate('campRegistration-by-season', 'campRegistration', 'season', 'Přihláška do tohoto ročníku'),
+  refTemplate('adultRegistration-by-event', 'adultRegistration', 'event', 'Přihláška na tuto akci'),
+  refTemplate('erasmusApplication-by-project', 'erasmusApplication', 'project', 'Přihláška na tuto výměnu'),
+]
+const contextTemplateIds = new Set(contextTemplates.map((template) => template.id))
+
 export default defineConfig({
   basePath: '/studio',
   title: 'Víkend z.s.',
@@ -24,9 +40,17 @@ export default defineConfig({
   // Add and edit the content schema in the './sanity/schemaTypes' folder
   schema: {
     ...schema,
-    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+    templates: (templates) => [
+      ...templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+      ...contextTemplates,
+    ],
   },
   document: {
+    // Předvyplňující šablony nepatří do globálního tlačítka „Vytvořit“ (chybí jim ročník)
+    newDocumentOptions: (prev, {creationContext}) =>
+      creationContext.type === 'global'
+        ? prev.filter((item) => !contextTemplateIds.has(item.templateId))
+        : prev,
     actions: (input, context) =>
       singletonTypes.has(context.schemaType)
         ? input.filter(({action}) => action && singletonActions.has(action))

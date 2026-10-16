@@ -12,7 +12,7 @@ const imageFields = /* groq */ `
 const linkFields = /* groq */ `label, href`
 
 export const SETTINGS_QUERY = defineQuery(`
-  *[_id == "siteSettings"][0]{
+  *[_type == "siteSettings" && _id == "siteSettings"][0]{
     title,
     tagline,
     description,
@@ -30,7 +30,7 @@ export const SETTINGS_QUERY = defineQuery(`
 `)
 
 export const HOME_QUERY = defineQuery(`
-  *[_id == "homePage"][0]{
+  *[_type == "homePage" && _id == "homePage"][0]{
     hero{
       eyebrow, title, text,
       primaryCta{ ${linkFields} },
