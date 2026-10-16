@@ -41,7 +41,7 @@ export default async function HomePage() {
         <section className="relative overflow-hidden">
           <HeroSketch />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
-            <Reveal>
+            <div className="animate-rise">
               {hero.eyebrow && (
                 <Eyebrow className="relative inline-block text-ochre-600">
                   {hero.eyebrow}
@@ -67,10 +67,10 @@ export default async function HomePage() {
                   </SmartLink>
                 )}
               </div>
-            </Reveal>
+            </div>
 
             {heroImage?.asset && (
-              <Reveal delay={150} className="relative mx-auto w-full max-w-md lg:max-w-none">
+              <div className="animate-rise relative mx-auto w-full max-w-md lg:max-w-none" style={{ '--delay': '120ms' } as React.CSSProperties}>
                 <Swirl now className="absolute -top-8 -right-4 size-24 text-ochre-500 sm:size-28" />
                 <TiltCard className="animate-float">
                   <SanityImage
@@ -85,7 +85,7 @@ export default async function HomePage() {
                     preload
                   />
                 </TiltCard>
-              </Reveal>
+              </div>
             )}
           </div>
         </section>

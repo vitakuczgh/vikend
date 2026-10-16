@@ -48,8 +48,9 @@ export function SanityImage({ image, width = 1600, aspect, sizes, className, pre
       sizes={sizes}
       className={className}
       preload={preload}
-      placeholder={image.lqip ? 'blur' : 'empty'}
-      blurDataURL={image.lqip ?? undefined}
+      // Rozmazaný náhled jen u obrázků nahoře stránky (jinak by zbytečně zvětšoval HTML)
+      placeholder={preload && image.lqip ? 'blur' : 'empty'}
+      blurDataURL={preload ? (image.lqip ?? undefined) : undefined}
     />
   )
 }

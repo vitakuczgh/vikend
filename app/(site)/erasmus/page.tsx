@@ -50,7 +50,7 @@ function ProjectGrid({ projects, compact = false }: { projects: Project[]; compa
           compact={compact}
           delay={(index % 3) * 100}
           status={compact ? null : { label: labelFor(eventStatuses, project.status ?? ''), highlight: project.status === 'open' }}
-          gallery={toGalleryItems(project.gallery, project.title ?? 'Erasmus+')}
+          gallery={toGalleryItems(project.gallery)}
         >
           {!compact && project.costInfo && <p className="text-sm leading-relaxed text-ink-soft">{project.costInfo}</p>}
           {!!project.teamNames?.length && (

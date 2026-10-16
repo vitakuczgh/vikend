@@ -93,7 +93,7 @@ function KindSection({
               title={event.title}
               meta={[formatDateRange(event.startDate, event.endDate), event.place]}
               summary={event.summary}
-              gallery={toGalleryItems(event.gallery, event.title ?? '')}
+              gallery={toGalleryItems(event.gallery)}
             />
           ))}
         </div>

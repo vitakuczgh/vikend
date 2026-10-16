@@ -63,7 +63,7 @@ export function EventCard({ title, image, meta, status, summary, gallery = [], c
         )}
         {summary && <p className="leading-relaxed text-ink-soft">{summary}</p>}
         {children}
-        {gallery.length > 0 && <Gallery items={gallery} preview={4} className="mt-2" />}
+        {gallery.length > 0 && <Gallery items={gallery} alt={title ?? ''} preview={4} className="mt-2 grid-cols-2 sm:grid-cols-4" />}
       </div>
     </Reveal>
   )

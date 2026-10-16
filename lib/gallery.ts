@@ -1,32 +1,36 @@
-import { urlFor } from '@/sanity/lib/image'
-import type { SanityImageCrop, SanityImageHotspot, SanityImageAssetReference } from '@/sanity/types'
+import type { SanityImageAssetReference } from '@/sanity/types'
 
 type GallerySource =
   | {
       _key: string
       asset: SanityImageAssetReference | null
-      hotspot?: SanityImageHotspot | null
-      crop?: SanityImageCrop | null
       alt?: string | null
       caption?: string | null
     }[]
   | null
   | undefined
 
-export type GalleryItem = { key: string; thumb: string; full: string; alt: string; caption: string | null }
+/**
+ * Kompaktní položka galerie: jen ID obrázku (bez celých URL), aby stránka s mnoha
+ * fotkami byla co nejmenší. URL náhledů a velkých fotek skládá až prohlížeč (sanityImageUrl).
+ */
+export type GalleryItem = { key: string; ref: string; alt?: string; caption?: string }
 
-/** Připraví URL náhledů a velkých fotek už na serveru, do prohlížeče jdou jen řetězce. */
-export function toGalleryItems(gallery: GallerySource, fallbackAlt: string): GalleryItem[] {
+export function toGalleryItems(gallery: GallerySource): GalleryItem[] {
   return (gallery ?? [])
-    .filter((image) => image.asset)
-    .map((image) => {
-      const source = { asset: image.asset!, hotspot: image.hotspot ?? undefined, crop: image.crop ?? undefined }
-      return {
-        key: image._key,
-        thumb: urlFor(source).width(480).height(360).fit('crop').auto('format').url(),
-        full: urlFor(source).width(1800).fit('max').auto('format').url(),
-        alt: image.alt || image.caption || fallbackAlt,
-        caption: image.caption ?? null,
-      }
-    })
+    .filter((image) => image.asset?._ref)
+    .map((image) => ({
+      key: image._key,
+      ref: image.asset!._ref,
+      // Automatické popisky („Tábor 2019…“) nahradí společný popis galerie
+      ...(image.alt && !image.alt.startsWith('Tábor ') ? { alt: image.alt } : {}),
+      ...(image.caption ? { caption: image.caption } : {}),
+    }))
+}
+
+/** URL obrázku na Sanity CDN z ID assetu („image-<hash>-<šířka>x<výška>-<přípona>“). */
+export function sanityImageUrl(ref: string, params: Record<string, string | number>) {
+  const [, hash, dimensions, extension] = ref.split('-')
+  const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])), auto: 'format' })
+  return `https://cdn.sanity.io/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID}/${process.env.NEXT_PUBLIC_SANITY_DATASET}/${hash}-${dimensions}.${extension}?${query}`
 }

@@ -4,8 +4,16 @@ import "./globals.css";
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin", "latin-ext"],
-  axes: ["SOFT", "opsz"],
-  style: ["normal", "italic"],
+  axes: ["SOFT"],
+});
+
+// Kurzíva jen pro drobné nadtitulky, proto se nepřednačítá (nezdržuje hlavní obsah)
+const frauncesItalic = Fraunces({
+  variable: "--font-fraunces-italic",
+  subsets: ["latin", "latin-ext"],
+  axes: ["SOFT"],
+  style: "italic",
+  preload: false,
 });
 
 const figtree = Figtree({
@@ -17,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="cs"
-      className={`${fraunces.variable} ${figtree.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${frauncesItalic.variable} ${figtree.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

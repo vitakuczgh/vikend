@@ -45,7 +45,7 @@ export default async function CampPage() {
   ].filter(Boolean) as { id: string; label: string }[]
 
   const facts = current ? seasonFacts(current) : []
-  const currentGallery = current ? toGalleryItems(current.gallery, `Tábor ${current.year}`) : []
+  const currentGallery = current ? toGalleryItems(current.gallery) : []
 
   return (
     <>
@@ -119,7 +119,7 @@ export default async function CampPage() {
                     className="w-full rounded-3xl object-cover"
                   />
                 )}
-                {!!currentGallery.length && <Gallery items={currentGallery} preview={4} />}
+                {!!currentGallery.length && <Gallery items={currentGallery} alt={`Tábor ${current.year}`} preview={4} className="grid-cols-2 sm:grid-cols-4" />}
               </Reveal>
             </div>
           </section>
@@ -149,7 +149,7 @@ export default async function CampPage() {
             ))}
           </div>
           {!!page.baseGallery?.length && (
-            <Gallery items={toGalleryItems(page.baseGallery, 'Táborový areál')} className="mt-8 sm:grid-cols-4 lg:grid-cols-7" />
+            <Gallery items={toGalleryItems(page.baseGallery)} alt="Táborový areál" className="mt-8 grid-cols-2 sm:grid-cols-4 lg:grid-cols-7" />
           )}
         </Section>
       )}
@@ -193,24 +193,31 @@ export default async function CampPage() {
         <Section id={ids.past} intro={page.pastSection}>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {past.map((season, index) => {
-              const gallery = toGalleryItems(season.gallery, `Tábor ${season.year}`)
+              const gallery = toGalleryItems(season.gallery)
               const cancelled = season.status === 'cancelled'
               return (
                 <Reveal
                   key={season._id}
                   as="li"
                   delay={(index % 3) * 80}
-                  className={`flex flex-col gap-4 rounded-[2rem] p-6 transition duration-300 hover:-translate-y-1 ${
-                    gallery.length ? 'bg-sand-100 sm:col-span-2 lg:col-span-3' : 'border border-sand-200'
+                  className={`flex flex-col gap-4 rounded-[2rem] p-5 transition duration-300 hover:-translate-y-1 ${
+                    gallery.length ? 'bg-sand-100' : 'border border-sand-200'
                   } ${cancelled ? 'opacity-60' : ''}`}
                 >
-                  <div className="flex items-baseline gap-4">
+                  {gallery.length > 0 && (
+                    <Gallery
+                      items={gallery}
+                      alt={`Tábor ${season.year}${season.theme ? `: ${season.theme}` : ''}`}
+                      preview={1}
+                      className="grid-cols-1"
+                    />
+                  )}
+                  <div className="flex items-baseline gap-4 px-1">
                     <span className="font-display text-4xl text-ochre-600 tabular-nums">{season.year}</span>
                     <span className="font-display text-xl leading-snug text-olive-900">
                       {season.theme ?? season.summary}
                     </span>
                   </div>
-                  {gallery.length > 0 && <Gallery items={gallery} preview={4} />}
                 </Reveal>
               )
             })}

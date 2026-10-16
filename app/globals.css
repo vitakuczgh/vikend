@@ -102,6 +102,17 @@ h4 {
 .sketch-spin { animation: spin 60s linear infinite; }
 .sketch-bob { animation: bob 6s ease-in-out infinite; }
 
+@keyframes rise {
+  from { transform: translateY(18px); }
+  to { transform: none; }
+}
+
+/* Úvod stránky: jen jemný posun, bez skrývání (hned viditelný = rychlé načtení) */
+.animate-rise {
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
 .animate-float {
   animation: float 7s ease-in-out infinite;
 }
@@ -121,20 +132,23 @@ h4 {
   animation: draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
 }
 
-/* Odhalení při scrollu – jen když běží JavaScript, jinak je obsah vidět hned */
-@media (scripting: enabled) {
-  .reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.8s ease,
-      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--delay, 0ms);
-  }
-  .reveal[data-visible] {
-    opacity: 1;
-    transform: none;
-  }
+/* Odhalení při scrollu: skryje se jen obsah, který byl při načtení pod okrajem obrazovky
+   (data-pending nastaví komponenta Reveal). Bez JS i nahoře stránky je vše vidět hned. */
+.reveal {
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal[data-pending] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Kurzíva Fraunces (nadtitulky) se načítá až po hlavním obsahu */
+.font-display.italic,
+.italic .font-display {
+  font-family: var(--font-fraunces-italic), var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,7 +160,7 @@ h4 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
+  .reveal[data-pending] {
     opacity: 1 !important;
     transform: none !important;
   }

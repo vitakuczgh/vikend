@@ -2,17 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { GalleryItem } from '@/lib/gallery'
+import { sanityImageUrl, type GalleryItem } from '@/lib/gallery'
 
 type Props = {
   items: GalleryItem[]
+  /** Společný popis fotek (pro čtečky), když fotka nemá vlastní */
+  alt: string
   /** Kolik náhledů ukázat; zbytek schová za „+N“ */
   preview?: number
   className?: string
 }
 
 /** Mřížka náhledů; kliknutím se fotka otevře přes celou obrazovku (šipky, Esc). */
-export function Gallery({ items, preview = items.length, className = '' }: Props) {
+export function Gallery({ items, alt, preview = items.length, className = '' }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(0)
 
@@ -40,7 +42,7 @@ export function Gallery({ items, preview = items.length, className = '' }: Props
 
   return (
     <>
-      <ul className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${className}`}>
+      <ul className={`grid gap-2 ${className || 'grid-cols-2 sm:grid-cols-4'}`}>
         {shown.map((item, i) => (
           <li key={item.key} className="relative">
             <button
@@ -50,16 +52,16 @@ export function Gallery({ items, preview = items.length, className = '' }: Props
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- URL už je zmenšená přes Sanity CDN */}
               <img
-                src={item.thumb}
-                alt={item.alt}
+                src={sanityImageUrl(item.ref, { w: 480, h: 360, fit: 'crop' })}
+                alt={item.alt ?? alt}
                 loading="lazy"
                 width={480}
                 height={360}
                 className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
               />
               {i === shown.length - 1 && rest > 0 && (
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-olive-900/60 font-display text-2xl text-sand-50">
-                  +{rest}
+                <span className="absolute right-3 bottom-3 rounded-full bg-olive-900/85 px-3 py-1 text-sm font-semibold text-sand-50 backdrop-blur-sm">
+                  +{rest} {rest >= 5 ? 'fotek' : rest > 1 ? 'fotky' : 'fotka'}
                 </span>
               )}
             </button>
@@ -74,7 +76,7 @@ export function Gallery({ items, preview = items.length, className = '' }: Props
       >
         <div className="flex h-full flex-col items-center justify-center gap-4 p-4" onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}>
           {/* eslint-disable-next-line @next/next/no-img-element -- velká fotka přímo ze Sanity CDN */}
-          <img src={current.full} alt={current.alt} className="max-h-[82dvh] max-w-full rounded-xl object-contain shadow-2xl" />
+          <img src={sanityImageUrl(current.ref, { w: 1800, fit: 'max' })} alt={current.alt ?? alt} className="max-h-[82dvh] max-w-full rounded-xl object-contain shadow-2xl" />
           <div className="flex w-full max-w-3xl items-center justify-between gap-4 text-sand-100">
             <button type="button" onClick={() => step(-1)} className={lightboxButton} aria-label="Předchozí fotka">
               ←

@@ -1,5 +1,4 @@
 import { Squiggle } from './Doodles'
-import { Reveal } from './Reveal'
 import { SanityImage, type SanityImageValue } from './SanityImage'
 import { DoodleField } from './Sketches'
 
@@ -25,7 +24,7 @@ export function PageHero({ hero }: Props) {
       <div
         className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-14 pb-12 sm:px-6 lg:pt-20 lg:pb-16 ${hasImage ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}
       >
-        <Reveal className="max-w-3xl">
+        <div className="animate-rise max-w-3xl">
           {hero.eyebrow && (
             <p className="relative inline-block font-display text-xl text-ochre-600 italic sm:text-2xl">
               {hero.eyebrow}
@@ -34,9 +33,9 @@ export function PageHero({ hero }: Props) {
           )}
           <h1 className="mt-3 text-4xl leading-[1.08] font-medium text-olive-900 sm:text-6xl">{hero.title}</h1>
           {hero.text && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">{hero.text}</p>}
-        </Reveal>
+        </div>
         {hasImage && (
-          <Reveal delay={150}>
+          <div className="animate-rise" style={{ '--delay': '120ms' } as React.CSSProperties}>
             <SanityImage
               image={hero.image}
               width={1000}
@@ -45,7 +44,7 @@ export function PageHero({ hero }: Props) {
               className="w-full rounded-[2rem] object-cover"
               preload
             />
-          </Reveal>
+          </div>
         )}
       </div>
     </section>

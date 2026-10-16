@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     default: sanity,
   },
   images: {
+    // Zmenšování obrázků zajišťuje Sanity CDN (lib/sanityImageLoader.ts)
+    loader: "custom",
+    loaderFile: "./lib/sanityImageLoader.ts",
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" },
     ],
