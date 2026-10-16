@@ -153,3 +153,14 @@ export const ABOUT_PAGE_QUERY = defineQuery(`{
     photo{ ${imageFields} }
   }
 }`)
+
+export const CONTACT_PAGE_QUERY = defineQuery(`{
+  "page": *[_type == "contactPage" && _id == "contactPage"][0]{
+    hero{ eyebrow, title, text, image{ ${imageFields} } },
+    seoDescription, formSection, formSuccess, mapSection, location, directions
+  },
+  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
+    contact, organization,
+    socialLinks[]{ _key, platform, url }
+  }
+}`)

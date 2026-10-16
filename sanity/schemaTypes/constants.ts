@@ -41,3 +41,10 @@ export const insurers = [
 export const grades = ['1.', '2.', '3.', '4.', '5.', '6. / prima', '7. / sekunda', '8. / tercie', '9. / kvarta', 'střední škola']
 
 export const relations = ['Matka', 'Otec', 'Babička', 'Dědeček', 'Opatrovník', 'Jiný zákonný zástupce']
+
+export const contactTopics = [
+  { title: 'Letní tábor', value: 'camp' },
+  { title: 'Erasmus+', value: 'erasmus' },
+  { title: 'Akce pro dospělé', value: 'adults' },
+  { title: 'Něco jiného', value: 'other' },
+]

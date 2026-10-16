@@ -1,14 +1,7 @@
 import { EnvelopeIcon } from '@sanity/icons'
 import { defineField, defineType } from 'sanity'
 
-import { labelFor } from '../constants'
-
-export const contactTopics = [
-  { title: 'Letní tábor', value: 'camp' },
-  { title: 'Erasmus+', value: 'erasmus' },
-  { title: 'Akce pro dospělé', value: 'adults' },
-  { title: 'Něco jiného', value: 'other' },
-]
+import { contactTopics, labelFor } from '../constants'
 
 export const contactMessage = defineType({
   name: 'contactMessage',
