@@ -203,14 +203,14 @@ export const siteSettings = defineType({
       type: 'object',
       group: 'registrations',
       fields: [
-        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Přihláška přijata – {akce}' }),
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Přihláška přijata: {akce}' }),
         defineField({
           name: 'body',
           title: 'Text',
           type: 'text',
           rows: 8,
           initialValue:
-            'Dobrý den,\n\nděkujeme za přihlášku {jmeno} – {akce}. Přihlášku jsme v pořádku přijali.\n\nProsíme o úhradu do 5 dnů na účet níže, platbu nejrychleji zadáte naskenováním QR kódu v mobilním bankovnictví.\n\nTěšíme se!\n{podpis}',
+            'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Přihlášku jsme v pořádku přijali.\n\nProsíme o úhradu do 5 dnů na účet níže, platbu nejrychleji zadáte naskenováním QR kódu v mobilním bankovnictví.\n\nTěšíme se!\n{podpis}',
         }),
       ],
     }),
@@ -221,14 +221,14 @@ export const siteSettings = defineType({
       type: 'object',
       group: 'registrations',
       fields: [
-        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Platba přijata – {akce}' }),
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Platba přijata: {akce}' }),
         defineField({
           name: 'body',
           title: 'Text',
           type: 'text',
           rows: 6,
           initialValue:
-            'Dobrý den,\n\npotvrzujeme, že jsme přijali platbu {zaplaceno} Kč za přihlášku {jmeno} – {akce}. Děkujeme!\n\nInformace před odjezdem vám pošleme v dostatečném předstihu.\n\n{podpis}',
+            'Dobrý den,\n\npotvrzujeme, že jsme přijali platbu {zaplaceno} Kč za přihlášku na {akce} pro {jmeno}. Děkujeme!\n\nInformace před odjezdem vám pošleme v dostatečném předstihu.\n\n{podpis}',
         }),
       ],
     }),
@@ -236,7 +236,7 @@ export const siteSettings = defineType({
       name: 'paymentReminder',
       title: 'Připomínka platby (e-mail)',
       description:
-        'Text e-mailu, který se odešle tlačítkem „Připomenout“ v přehledu přihlášek (pod text se přidají platební údaje a QR kód). Zástupné značky se doplní automaticky: {jmeno} – jméno přihlášeného, {akce} – tábor/akce, {castka} – zbývá zaplatit, {ucet} – číslo účtu, {vs} – variabilní symbol, {podpis} – kontaktní osoba.',
+        'Text e-mailu, který se odešle tlačítkem „Připomenout“ v přehledu přihlášek (pod text se přidají platební údaje a QR kód). Zástupné značky se doplní automaticky: {jmeno} (jméno přihlášeného), {akce} (tábor nebo akce), {castka} (zbývá zaplatit), {ucet} (číslo účtu), {vs} (variabilní symbol), {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
@@ -244,7 +244,7 @@ export const siteSettings = defineType({
           name: 'subject',
           title: 'Předmět',
           type: 'string',
-          initialValue: 'Připomínka platby – {akce}',
+          initialValue: 'Připomínka platby: {akce}',
         }),
         defineField({
           name: 'body',
@@ -252,7 +252,7 @@ export const siteSettings = defineType({
           type: 'text',
           rows: 10,
           initialValue:
-            'Dobrý den,\n\npřipomínáme platbu za přihlášku {jmeno} – {akce}.\n\nČástka k úhradě: {castka} Kč\nČíslo účtu: {ucet}\nVariabilní symbol: {vs}\n\nPokud jste již zaplatili, považujte prosím tento e-mail za bezpředmětný.\n\nDěkujeme a těšíme se!\n{podpis}',
+            'Dobrý den,\n\npřipomínáme platbu za přihlášku na {akce} pro {jmeno}.\n\nČástka k úhradě: {castka} Kč\nČíslo účtu: {ucet}\nVariabilní symbol: {vs}\n\nPokud jste již zaplatili, považujte prosím tento e-mail za bezpředmětný.\n\nDěkujeme a těšíme se!\n{podpis}',
         }),
       ],
     }),

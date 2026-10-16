@@ -35,7 +35,7 @@ const REGISTRATION_QUERY = `*[_id == $id][0]{
   _id, _type, firstName, lastName, email, status, payment,
   "event": select(
     _type == "campRegistration" => season->{
-      "label": "Tábor " + string(year) + select(defined(theme) => " – " + theme, ""),
+      "label": "Tábor " + string(year) + select(defined(theme) => " „" + theme + "“", ""),
       "price": pricing.price
     },
     _type == "adultRegistration" => event->{ "label": title, "price": price }
@@ -50,16 +50,16 @@ const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
 // Výchozí texty pro případ, že je ve Studiu někdo smaže
 const fallback: Record<RegistrationEmailKind, { subject: string; body: string }> = {
   confirmation: {
-    subject: 'Přihláška přijata – {akce}',
-    body: 'Dobrý den,\n\nděkujeme za přihlášku {jmeno} – {akce}. Prosíme o úhradu na účet níže.\n\n{podpis}',
+    subject: 'Přihláška přijata: {akce}',
+    body: 'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Prosíme o úhradu na účet níže.\n\n{podpis}',
   },
   reminder: {
-    subject: 'Připomínka platby – {akce}',
-    body: 'Dobrý den,\n\npřipomínáme platbu za přihlášku {jmeno} – {akce}.\n\n{podpis}',
+    subject: 'Připomínka platby: {akce}',
+    body: 'Dobrý den,\n\npřipomínáme platbu za přihlášku na {akce} pro {jmeno}.\n\n{podpis}',
   },
   received: {
-    subject: 'Platba přijata – {akce}',
-    body: 'Dobrý den,\n\npřijali jsme platbu {zaplaceno} Kč za přihlášku {jmeno} – {akce}. Děkujeme!\n\n{podpis}',
+    subject: 'Platba přijata: {akce}',
+    body: 'Dobrý den,\n\npřijali jsme platbu {zaplaceno} Kč za přihlášku na {akce} pro {jmeno}. Děkujeme!\n\n{podpis}',
   },
 }
 
@@ -112,7 +112,7 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
   // Platební údaje + QR kód jen tam, kde se ještě má platit
   const showPayment = kind !== 'received' && remaining > 0 && account
   const payload = showPayment
-    ? spdPayload({ account, amount: remaining, variableSymbol: vs, message: `${eventLabel.split(' – ')[0]} ${name}` })
+    ? spdPayload({ account, amount: remaining, variableSymbol: vs, message: `${eventLabel.split(' „')[0]} ${name}` })
     : null
   const qr = payload ? await qrPng(payload) : null
 

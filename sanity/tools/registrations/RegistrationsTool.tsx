@@ -65,7 +65,7 @@ type Settings = {
 const SOURCES_QUERY = `*[_type in ["campSeason", "adultEvent"]]{
   _id, _type,
   "label": select(
-    _type == "campSeason" => "Tábor " + string(year) + select(defined(theme) => " – " + theme, ""),
+    _type == "campSeason" => "Tábor " + string(year) + select(defined(theme) => " „" + theme + "“", ""),
     title + select(defined(startDate) => " (" + startDate + ")", "")
   ),
   "sort": coalesce(string(year) + "-12-31", startDate, "0"),
@@ -230,7 +230,7 @@ export function RegistrationsTool() {
           'payment.paidAt': new Date().toISOString().slice(0, 10),
         })
         .commit()
-      toast.push({ status: 'success', title: `${item.name.trim()} – zaplaceno` })
+      toast.push({ status: 'success', title: `${item.name.trim()}: zaplaceno` })
     } catch (error) {
       toast.push({ status: 'error', title: 'Nepodařilo se uložit', description: String(error) })
     } finally {
@@ -275,7 +275,7 @@ export function RegistrationsTool() {
       vs: item.payment?.variableSymbol ?? '',
       podpis: settings?.signature ?? '',
     }
-    const subject = fillTemplate(settings?.subject ?? 'Připomínka platby – {akce}', values)
+    const subject = fillTemplate(settings?.subject ?? 'Připomínka platby: {akce}', values)
     const body = fillTemplate(settings?.body ?? '', values)
 
     // Otevře e-mailového klienta s předvyplněnou zprávou

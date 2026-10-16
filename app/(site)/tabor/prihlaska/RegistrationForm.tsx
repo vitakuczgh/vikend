@@ -45,7 +45,7 @@ export function RegistrationForm(props: Props) {
         {state.waitlist && (
           <p className="mt-4 max-w-2xl rounded-2xl bg-sand-50/10 p-4 text-sand-100">
             Kapacita tábora je už naplněná, přihlášku <strong>{state.name}</strong> jsme proto zařadili mezi náhradníky.
-            Ozveme se, jakmile se uvolní místo – zatím prosím neplaťte.
+            Ozveme se, jakmile se uvolní místo. Zatím prosím neplaťte.
           </p>
         )}
         {!state.waitlist && (
@@ -60,7 +60,7 @@ export function RegistrationForm(props: Props) {
               <figure className="flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl bg-sand-50 p-4 text-olive-900">
                 {/* SVG s QR kódem generuje náš server (knihovna qrcode), ne uživatel */}
                 <div className="size-44 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: state.qr }} />
-                <figcaption className="text-sm font-semibold">QR Platba – naskenujte v bance</figcaption>
+                <figcaption className="text-sm font-semibold">Naskenujte v mobilním bankovnictví</figcaption>
               </figure>
             )}
           </div>
@@ -132,7 +132,7 @@ export function RegistrationForm(props: Props) {
             label="Sourozenci na táboře"
             hint={
               props.siblingDiscount
-                ? `Pokud s námi jede i sourozenec, napište jeho jméno – každý získá slevu ${props.siblingDiscount} Kč.`
+                ? `Pokud s námi jede i sourozenec, napište jeho jméno. Každý pak získá slevu ${props.siblingDiscount} Kč.`
                 : 'Pokud s námi jede i sourozenec, napište jeho jméno.'
             }
             wide

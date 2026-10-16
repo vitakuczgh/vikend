@@ -13,7 +13,7 @@ const rules: { text: string; warning?: string }[] = [
   { text: 'Dodržuj oddílový program a plň úkoly denní služby. Na jiné činnosti se vždy domluv s vedoucím.' },
   { text: 'Bez svolení vedoucího se nevzdaluj z prostoru tábora a z programu oddílu.' },
   { text: 'Stan, tábořiště a jeho okolí udržuj v čistotě, všechny odpadky uklízej na místa k tomu určená.' },
-  { text: 'Dbej na osobní čistotu a hygienu, zejména před jídlem a před spaním. Vždy používej záchod – i v noci!' },
+  { text: 'Dbej na osobní čistotu a hygienu, zejména před jídlem a před spaním. Vždy používej záchod, i v noci!' },
   {
     text: 'Uloženou práci prováděj pečlivě a rychle, s nářadím zacházej šetrně a vrať je v pořádku na své místo.',
     warning: 'Nezapomeň na bezpečnost!',
@@ -24,7 +24,7 @@ const rules: { text: string; warning?: string }[] = [
   },
   { text: 'V lese ani v táboře se nesmí používat zápalky, v táboře ani mimo něj se nekouří.' },
   {
-    text: 'Vstup do kuchyně je zakázán. K výdeji jídla se chodí s oddílem a jeho vedoucím nebo instruktorem. Jí se pouze v jídelně, jídlo se nesmí odnášet do stanu či chatky. Pamatuj na heslo, že hlad má velké oči – ber si vždy jen tolik, kolik sníš.',
+    text: 'Vstup do kuchyně je zakázán. K výdeji jídla se chodí s oddílem a jeho vedoucím nebo instruktorem. Jí se pouze v jídelně, jídlo se nesmí odnášet do stanu či chatky. Pamatuj na heslo, že hlad má velké oči, ber si vždy jen tolik, kolik sníš.',
   },
   {
     text: 'Šetři vodou, k pití používej jen nápoje k tomu určené. Nádobí se myje u odpadové jámy. Vodu na mytí nalévá služba. Nemyj se v lavoru, ze kterého se nalévá voda na mytí!',
