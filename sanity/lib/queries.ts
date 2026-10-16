@@ -13,7 +13,8 @@ const linkFields = /* groq */ `label, href`
 
 const teamFields = /* groq */ `
   _id, name, nickname, role, quote,
-  photo{ ${imageFields} }
+  photo{ ${imageFields} },
+  card{ ${imageFields} }
 `
 
 export const SETTINGS_QUERY = defineQuery(`
@@ -95,6 +96,7 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
     seoDescription,
     currentSection, infoSection, packingSection, pastSection, teamSection,
     infoBlocks[]{ _key, title, text, image{ ${imageFields} } },
+    baseGallery[]{ _key, asset, hotspot, crop, alt, caption },
     packingList[]{ _key, title, items },
     packingNote
   },

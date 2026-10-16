@@ -67,6 +67,16 @@ export const campPage = defineType({
     }),
 
     defineField({
+      name: 'baseGallery',
+      title: 'Fotky areálu',
+      description: 'Zobrazí se pod informacemi pro rodiče.',
+      type: 'array',
+      group: 'info',
+      of: [defineArrayMember({ type: 'galleryImage' })],
+      options: { layout: 'grid' },
+    }),
+
+    defineField({
       name: 'packingList',
       title: 'Seznam věcí',
       type: 'array',

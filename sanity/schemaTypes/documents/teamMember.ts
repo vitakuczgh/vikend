@@ -31,7 +31,13 @@ export const teamMember = defineType({
       initialValue: ['camp'],
       options: { list: teamSections, layout: 'grid' },
     }),
-    defineField({ name: 'photo', title: 'Fotka', type: 'imageWithAlt' }),
+    defineField({ name: 'photo', title: 'Fotka', description: 'Portrét do kolečka. Když je nahraná karta níže, web ukáže kartu.', type: 'imageWithAlt' }),
+    defineField({
+      name: 'card',
+      title: 'Karta „Poznejte náš tým“',
+      description: 'Grafická karta s fotkou a popisky. Zobrazí se na webu celá místo kolečka s fotkou.',
+      type: 'imageWithAlt',
+    }),
     defineField({ name: 'quote', title: 'Citát / pár slov o sobě', type: 'text', rows: 4 }),
     defineField({
       name: 'active',
@@ -52,11 +58,11 @@ export const teamMember = defineType({
     { title: 'Pořadí', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }, { field: 'name', direction: 'asc' }] },
   ],
   preview: {
-    select: { name: 'name', nickname: 'nickname', role: 'role', active: 'active', media: 'photo' },
-    prepare: ({ name, nickname, role, active, media }) => ({
-      title: nickname ? `${name} (${nickname})` : name,
+    select: { name: 'name', nickname: 'nickname', role: 'role', active: 'active', photo: 'photo', card: 'card' },
+    prepare: ({ name, nickname, role, active, photo, card }) => ({
+      media: card?.asset ? card : photo,
+      title: nickname && nickname !== name ? `${name} (${nickname})` : name,
       subtitle: [role, active === false && 'neaktivní'].filter(Boolean).join(' · '),
-      media,
     }),
   },
 })

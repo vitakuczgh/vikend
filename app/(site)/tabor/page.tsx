@@ -147,6 +147,9 @@ export default async function CampPage() {
               </Reveal>
             ))}
           </div>
+          {!!page.baseGallery?.length && (
+            <Gallery items={toGalleryItems(page.baseGallery, 'Táborový areál')} className="mt-8 sm:grid-cols-4 lg:grid-cols-7" />
+          )}
         </Section>
       )}
 
