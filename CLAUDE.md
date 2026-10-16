@@ -14,7 +14,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 
 ## Struktura
 
-- `app/` – stránky webu (App Router)
+- `app/` – stránky webu (App Router). Menu: `/tabor` (jedna dlouhá stránka s podmenu, `/tabor/prihlaska`, `/tabor/taborovy-rad`, `/tabor/storno-podminky`), `/erasmus`, `/akce-pro-dospele`, `/o-nas`, `/kontakt`. Texty každé stránky jsou v singletonu ve Studiu (`campPage`, `erasmusPage`, `adultsPage`, `aboutPage`, `contactPage`), sekce s podmenu staví na `PageHero`, `SectionNav`, `Section`.
 - `app/studio/[[...tool]]/page.tsx` – Sanity Studio na `/studio`
 - `sanity.config.ts` – konfigurace Studia (`basePath: '/studio'`)
 - `sanity/schemaTypes/` – schémata obsahu; každý typ ve vlastním souboru, registrace v `index.ts`
