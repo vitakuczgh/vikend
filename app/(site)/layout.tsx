@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { SiteFooter } from '@/components/SiteFooter'
+import { ScrollHelpers } from '@/components/ScrollHelpers'
 import { SiteHeader } from '@/components/SiteHeader'
 import { urlFor } from '@/sanity/lib/image'
 import { SanityLive, cachedSanity } from '@/sanity/lib/live'
@@ -46,6 +47,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <SiteFooter settings={settings} />
+      <ScrollHelpers />
       <SanityLive includeDrafts={false} />
     </>
   )
