@@ -23,7 +23,7 @@ export const SETTINGS_QUERY = defineQuery(`
     tagline,
     description,
     logo{ ${imageFields} },
-    mainNavigation[]{ _key, ${linkFields} },
+    mainNavigation[]{ _key, ${linkFields}, children[]{ _key, ${linkFields} } },
     headerCta{ ${linkFields} },
     contact,
     organization,

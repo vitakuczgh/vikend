@@ -106,6 +106,17 @@ export type ImageWithAlt = {
   alt?: string;
 };
 
+export type NavItem = {
+  _type: "navItem";
+  label: string;
+  href: string;
+  children?: Array<
+    {
+      _key: string;
+    } & Link
+  >;
+};
+
 export type Link = {
   _type: "link";
   label: string;
@@ -651,7 +662,7 @@ export type SiteSettings = {
   mainNavigation?: Array<
     {
       _key: string;
-    } & Link
+    } & NavItem
   >;
   headerCta?: Link;
   contact?: {
@@ -810,6 +821,7 @@ export type AllSanitySchemaTypes =
   | SanityImageAssetReference
   | GalleryImage
   | ImageWithAlt
+  | NavItem
   | Link
   | CampRegistrationReference
   | AdultRegistrationReference
@@ -848,7 +860,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerContactHeading,    footerLinksHeading,    footerNavigation[]{ _key, label, href }  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    tagline,    description,    logo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    mainNavigation[]{ _key, label, href, children[]{ _key, label, href } },    headerCta{ label, href },    contact,    organization,    socialLinks[]{ _key, platform, url },    footerText,    footerContactHeading,    footerLinksHeading,    footerNavigation[]{ _key, label, href }  }
 export type SETTINGS_QUERY_RESULT = {
   title: string;
   tagline: string | null;
@@ -865,6 +877,11 @@ export type SETTINGS_QUERY_RESULT = {
     _key: string;
     label: string;
     href: string;
+    children: Array<{
+      _key: string;
+      label: string;
+      href: string;
+    }> | null;
   }> | null;
   headerCta: {
     label: string;
@@ -1589,7 +1606,7 @@ export type CONTACT_PAGE_QUERY_RESULT = {
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href, children[]{ _key, label, href } },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
     '\n  *[_type == "homePage" && _id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
     '{\n  "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{\n    year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    registrationForm,\n    "bankAccount": organization.bankAccount,\n    "contactEmail": contact.email,\n    "contactPhone": contact.phone\n  }\n}': CAMP_REGISTRATION_PAGE_QUERY_RESULT;
     '{\n  "page": *[_type == "campPage" && _id == "campPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription,\n    currentSection, infoSection, packingSection, pastSection, teamSection,\n    infoBlocks[]{ _key, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    baseGallery[]{ _key, asset, hotspot, crop, alt, caption },\n    packingList[]{ _key, title, items },\n    packingNote\n  },\n  "current": *[_type == "campSeason"] | order(year desc)[0]{\n    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    documents[]{ \n  _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n },\n    "team": team[]->[defined(_id) && active != false]{ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  card{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n }\n  },\n  "campTeam": *[_type == "teamMember" && active != false && "camp" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  card{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "past": *[_type == "campSeason"] | order(year desc)[1...100]{\n    _id, year, theme, status, summary,\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n  },\n  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle\n}': CAMP_PAGE_QUERY_RESULT;

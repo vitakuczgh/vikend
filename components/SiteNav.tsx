@@ -5,7 +5,12 @@ import { useState } from 'react'
 
 import { SmartLink, buttonStyles } from './SmartLink'
 
-type NavLink = { _key: string; label: string | null; href: string | null }
+type NavLink = {
+  _key: string
+  label: string | null
+  href: string | null
+  children?: { _key: string; label: string | null; href: string | null }[] | null
+}
 
 type Props = {
   links: NavLink[]
@@ -27,16 +32,49 @@ export function SiteNav({ links, cta }: Props) {
   return (
     <>
       <nav aria-label="Hlavní menu" className="hidden items-center gap-1 lg:flex">
-        {links.map((link) => (
-          <SmartLink
-            key={link._key}
-            href={link.href}
-            aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-            className="rounded-full px-4 py-2 font-medium text-olive-900 transition hover:bg-olive-100 aria-[current=page]:bg-olive-100 aria-[current=page]:text-olive-950"
-          >
-            {link.label}
-          </SmartLink>
-        ))}
+        {links.map((link) =>
+          link.children?.length ? (
+            // Podmenu: otevře se najetím myší nebo tabulátorem (bez JavaScriptu)
+            <div key={link._key} className="group relative">
+              <SmartLink
+                href={link.href}
+                aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+                aria-haspopup="true"
+                className="flex items-center gap-1 rounded-full px-4 py-2 font-medium text-olive-900 transition group-focus-within:bg-olive-100 group-hover:bg-olive-100 aria-[current=page]:bg-olive-100 aria-[current=page]:text-olive-950"
+              >
+                {link.label}
+                <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4 opacity-60 transition group-hover:rotate-180">
+                  <path fillRule="evenodd" d="M5.2 7.2a.75.75 0 0 1 1.06.02L10 11.1l3.74-3.88a.75.75 0 1 1 1.08 1.04l-4.28 4.44a.75.75 0 0 1-1.08 0L5.18 8.26a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+                </svg>
+              </SmartLink>
+              <div className="invisible absolute top-full left-0 z-40 pt-2 opacity-0 transition duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <ul className="min-w-60 rounded-2xl border border-sand-200 bg-sand-50 p-2 shadow-xl shadow-olive-900/10">
+                  {link.children.map((child) => (
+                    <li key={child._key}>
+                      <SmartLink
+                        href={child.href}
+                        // Po kliknutí podmenu zavřít (ztráta fokusu)
+                        onClick={(event) => (event.currentTarget as HTMLElement).blur()}
+                        className="block rounded-xl px-4 py-2.5 text-ink-soft transition hover:bg-olive-100 hover:text-olive-900"
+                      >
+                        {child.label}
+                      </SmartLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <SmartLink
+              key={link._key}
+              href={link.href}
+              aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+              className="rounded-full px-4 py-2 font-medium text-olive-900 transition hover:bg-olive-100 aria-[current=page]:bg-olive-100 aria-[current=page]:text-olive-950"
+            >
+              {link.label}
+            </SmartLink>
+          ),
+        )}
         {cta?.href && (
           <SmartLink href={cta.href} className={`${buttonStyles.primary} ml-3 py-2.5`}>
             {cta.label}
@@ -66,15 +104,31 @@ export function SiteNav({ links, cta }: Props) {
       >
         <nav aria-label="Mobilní menu" className="flex flex-col gap-2">
           {links.map((link) => (
-            <SmartLink
-              key={link._key}
-              href={link.href}
-              aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-              onClick={close}
-              className="rounded-2xl px-4 py-3 font-display text-2xl transition hover:bg-white/10 aria-[current=page]:bg-white/10"
-            >
-              {link.label}
-            </SmartLink>
+            <div key={link._key}>
+              <SmartLink
+                href={link.href}
+                aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+                onClick={close}
+                className="block rounded-2xl px-4 py-3 font-display text-2xl transition hover:bg-white/10 aria-[current=page]:bg-white/10"
+              >
+                {link.label}
+              </SmartLink>
+              {!!link.children?.length && (
+                <ul className="mb-2 ml-4 border-l border-sand-50/20 pl-3">
+                  {link.children.map((child) => (
+                    <li key={child._key}>
+                      <SmartLink
+                        href={child.href}
+                        onClick={close}
+                        className="block rounded-xl px-3 py-2 text-sand-200 transition hover:bg-white/10 hover:text-sand-50"
+                      >
+                        {child.label}
+                      </SmartLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ))}
           {cta?.href && (
             <SmartLink href={cta.href} onClick={close} className={`${buttonStyles.primary} mt-6 text-lg`}>

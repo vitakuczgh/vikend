@@ -16,6 +16,7 @@ import { blockContent } from './objects/blockContent'
 import { galleryImage } from './objects/gallery'
 import { imageWithAlt } from './objects/imageWithAlt'
 import { link } from './objects/link'
+import { navItem } from './objects/navItem'
 import { localeBlockContent, localeString, localeText } from './objects/locale'
 import { pageHero, sectionIntro } from './objects/pageHero'
 import { payment } from './objects/payment'
@@ -52,6 +53,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     bankPayment,
     // Objekty
     link,
+    navItem,
     imageWithAlt,
     galleryImage,
     blockContent,

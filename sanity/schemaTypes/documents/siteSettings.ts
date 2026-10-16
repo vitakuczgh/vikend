@@ -50,7 +50,7 @@ export const siteSettings = defineType({
       title: 'Hlavní menu',
       type: 'array',
       group: 'navigation',
-      of: [defineArrayMember({ type: 'link' })],
+      of: [defineArrayMember({ type: 'navItem' })],
     }),
     defineField({
       name: 'headerCta',
