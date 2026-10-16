@@ -2,6 +2,7 @@ import { type SchemaTypeDefinition } from 'sanity'
 
 import { adultEvent } from './documents/adultEvent'
 import { adultRegistration } from './documents/adultRegistration'
+import { bankPayment } from './documents/bankPayment'
 import { campRegistration } from './documents/campRegistration'
 import { campSeason } from './documents/campSeason'
 import { erasmusApplication } from './documents/erasmusApplication'
@@ -48,6 +49,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     adultEvent,
     adultRegistration,
     teamMember,
+    bankPayment,
     // Objekty
     link,
     imageWithAlt,

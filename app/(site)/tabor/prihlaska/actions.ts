@@ -2,22 +2,38 @@
 
 import { randomUUID } from 'node:crypto'
 
+import { after } from 'next/server'
+
+import { emailConfigured, sendRegistrationEmail } from '@/lib/email/registrationEmails'
+import { czechAccountToIban, qrSvg, spdPayload } from '@/lib/payments/qr'
+
 import { writeClient } from '@/sanity/lib/writeClient'
 import { grades, insurers, relations } from '@/sanity/schemaTypes/constants'
 
 export type RegistrationState =
   | { status: 'idle' }
   | { status: 'error'; message: string; errors: Record<string, string>; values: Record<string, string> }
-  | { status: 'success'; name: string; amount: number | null; variableSymbol: string; waitlist: boolean }
+  | {
+      status: 'success'
+      name: string
+      amount: number | null
+      variableSymbol: string
+      waitlist: boolean
+      iban: string | null
+      qr: string | null
+      emailSent: boolean
+    }
 
 const OPEN_SEASON_QUERY = `*[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{
   _id, year, capacity, pricing,
+  "bankAccount": *[_id == "siteSettings"][0].organization.bankAccount,
   "taken": count(*[_type == "campRegistration" && season._ref == ^._id && status != "cancelled"])
 }`
 
 type OpenSeason = {
   _id: string
   year: number
+  bankAccount: string | null
   capacity: number | null
   pricing: { price?: number; earlyPrice?: number; earlyPriceUntil?: string } | null
   taken: number
@@ -110,9 +126,10 @@ export async function submitCampRegistration(
   const firstName = text(form, 'firstName')
   const lastName = text(form, 'lastName')
 
+  const registrationId = randomUUID()
   try {
     await writeClient.create({
-      _id: randomUUID(),
+      _id: registrationId,
       _type: 'campRegistration',
       season: { _type: 'reference', _ref: season._id },
       status: waitlist ? 'waitlist' : 'new',
@@ -156,5 +173,29 @@ export async function submitCampRegistration(
     }
   }
 
-  return { status: 'success', name: `${firstName} ${lastName}`, amount, variableSymbol, waitlist }
+  // Potvrzovací e-mail s platebními údaji odejde až po odpovědi, rodič na něj nečeká
+  const sendEmail = emailConfigured()
+  if (sendEmail) {
+    after(async () => {
+      const result = await sendRegistrationEmail('confirmation', registrationId)
+      if (!result.ok) console.error('Potvrzení přihlášky neodešlo:', result.error)
+    })
+  }
+
+  // QR Platba pro obrazovku po odeslání (náhradníci zatím neplatí)
+  const payload =
+    !waitlist && amount && season.bankAccount
+      ? spdPayload({ account: season.bankAccount, amount, variableSymbol, message: `Tabor ${season.year} ${firstName} ${lastName}` })
+      : null
+
+  return {
+    status: 'success',
+    name: `${firstName} ${lastName}`,
+    amount,
+    variableSymbol,
+    waitlist,
+    iban: season.bankAccount ? czechAccountToIban(season.bankAccount) : null,
+    qr: payload ? await qrSvg(payload) : null,
+    emailSent: sendEmail,
+  }
 }

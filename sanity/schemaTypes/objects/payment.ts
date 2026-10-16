@@ -45,5 +45,7 @@ export const payment = defineType({
       initialValue: 0,
     }),
     defineField({ name: 'lastReminderAt', title: 'Poslední připomínka', type: 'datetime', readOnly: true }),
+    defineField({ name: 'confirmationSentAt', title: 'Potvrzení přihlášky odesláno', type: 'datetime', readOnly: true }),
+    defineField({ name: 'receiptSentAt', title: 'Potvrzení platby odesláno', type: 'datetime', readOnly: true }),
   ],
 })

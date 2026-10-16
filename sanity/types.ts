@@ -39,6 +39,8 @@ export type Payment = {
   note?: string;
   reminderCount?: number;
   lastReminderAt?: string;
+  confirmationSentAt?: string;
+  receiptSentAt?: string;
 };
 
 export type LocaleBlockContent = {
@@ -108,6 +110,38 @@ export type Link = {
   _type: "link";
   label: string;
   href: string;
+};
+
+export type CampRegistrationReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "campRegistration";
+};
+
+export type AdultRegistrationReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "adultRegistration";
+};
+
+export type BankPayment = {
+  _id: string;
+  _type: "bankPayment";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  status?: "matched" | "unmatched" | "ignored";
+  registration?: CampRegistrationReference | AdultRegistrationReference;
+  amount?: number;
+  date?: string;
+  variableSymbol?: string;
+  sender?: string;
+  senderAccount?: string;
+  message?: string;
+  transactionId?: string;
+  note?: string;
 };
 
 export type TeamMember = {
@@ -623,6 +657,14 @@ export type SiteSettings = {
     successText?: string;
     gdprText?: string;
   };
+  confirmationEmail?: {
+    subject?: string;
+    body?: string;
+  };
+  paymentReceivedEmail?: {
+    subject?: string;
+    body?: string;
+  };
   paymentReminder?: {
     subject?: string;
     body?: string;
@@ -738,6 +780,9 @@ export type AllSanitySchemaTypes =
   | GalleryImage
   | ImageWithAlt
   | Link
+  | CampRegistrationReference
+  | AdultRegistrationReference
+  | BankPayment
   | TeamMember
   | AdultEventReference
   | AdultRegistration

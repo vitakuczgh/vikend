@@ -196,10 +196,47 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: 'confirmationEmail',
+      title: 'E-mail po odeslání přihlášky',
+      description:
+        'Pod text se automaticky přidají platební údaje a QR kód. Zástupné značky: {jmeno}, {akce}, {castka}, {ucet}, {vs}, {podpis}.',
+      type: 'object',
+      group: 'registrations',
+      fields: [
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Přihláška přijata – {akce}' }),
+        defineField({
+          name: 'body',
+          title: 'Text',
+          type: 'text',
+          rows: 8,
+          initialValue:
+            'Dobrý den,\n\nděkujeme za přihlášku {jmeno} – {akce}. Přihlášku jsme v pořádku přijali.\n\nProsíme o úhradu do 5 dnů na účet níže, platbu nejrychleji zadáte naskenováním QR kódu v mobilním bankovnictví.\n\nTěšíme se!\n{podpis}',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'paymentReceivedEmail',
+      title: 'E-mail po přijetí platby',
+      description: 'Odešle se automaticky, jakmile se platba spáruje s přihláškou. Navíc značka {zaplaceno}.',
+      type: 'object',
+      group: 'registrations',
+      fields: [
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Platba přijata – {akce}' }),
+        defineField({
+          name: 'body',
+          title: 'Text',
+          type: 'text',
+          rows: 6,
+          initialValue:
+            'Dobrý den,\n\npotvrzujeme, že jsme přijali platbu {zaplaceno} Kč za přihlášku {jmeno} – {akce}. Děkujeme!\n\nInformace před odjezdem vám pošleme v dostatečném předstihu.\n\n{podpis}',
+        }),
+      ],
+    }),
+    defineField({
       name: 'paymentReminder',
       title: 'Připomínka platby (e-mail)',
       description:
-        'Text e-mailu, který se otevře tlačítkem „Připomenout“ v přehledu přihlášek. Zástupné značky se doplní automaticky: {jmeno} – jméno přihlášeného, {akce} – tábor/akce, {castka} – zbývá zaplatit, {ucet} – číslo účtu, {vs} – variabilní symbol, {podpis} – kontaktní osoba.',
+        'Text e-mailu, který se odešle tlačítkem „Připomenout“ v přehledu přihlášek (pod text se přidají platební údaje a QR kód). Zástupné značky se doplní automaticky: {jmeno} – jméno přihlášeného, {akce} – tábor/akce, {castka} – zbývá zaplatit, {ucet} – číslo účtu, {vs} – variabilní symbol, {podpis} – kontaktní osoba.',
       type: 'object',
       group: 'registrations',
       fields: [

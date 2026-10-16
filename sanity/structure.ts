@@ -14,6 +14,7 @@ import {
   WarningOutlineIcon,
   ArchiveIcon,
   DocumentIcon,
+  CreditCardIcon,
 } from '@sanity/icons'
 import type { ListItemBuilder, StructureBuilder, StructureResolver } from 'sanity/structure'
 
@@ -312,6 +313,24 @@ function teamSection(S: StructureBuilder) {
     )
 }
 
+function bankSection(S: StructureBuilder) {
+  const type = 'bankPayment'
+  const newest = [{ field: 'date', direction: 'desc' as const }]
+  return S.listItem()
+    .id('bank')
+    .title('Platby z banky')
+    .icon(CreditCardIcon)
+    .child(
+      S.list()
+        .title('Platby z banky')
+        .items([
+          filtered(S, { id: 'bankUnmatched', title: 'Nespárované platby', type, filter: 'status == "unmatched"', icon: WarningOutlineIcon, ordering: newest }),
+          filtered(S, { id: 'bankMatched', title: 'Spárované platby', type, filter: 'status == "matched"', icon: CheckmarkCircleIcon, ordering: newest }),
+          filtered(S, { id: 'bankIgnored', title: 'Ignorované', type, filter: 'status == "ignored"', icon: ArchiveIcon, ordering: newest }),
+        ]),
+    )
+}
+
 function contactSection(S: StructureBuilder) {
   const type = 'contactMessage'
   const newest = [{ field: 'submittedAt', direction: 'desc' as const }]
@@ -343,6 +362,7 @@ export const structure: StructureResolver = (S) =>
       campSection(S),
       erasmusSection(S),
       adultsSection(S),
+      bankSection(S),
       teamSection(S),
       contactSection(S),
       S.divider(),

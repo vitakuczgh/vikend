@@ -49,11 +49,24 @@ export function RegistrationForm(props: Props) {
           </p>
         )}
         {!state.waitlist && (
-          <dl className="mt-8 grid max-w-2xl gap-px overflow-hidden rounded-3xl bg-sand-50/20 sm:grid-cols-3">
-            <PaymentFact label="Částka" value={state.amount ? `${state.amount.toLocaleString('cs-CZ')} Kč` : 'dle domluvy'} />
-            <PaymentFact label="Číslo účtu" value={props.bankAccount ?? '–'} />
-            <PaymentFact label="Variabilní symbol" value={state.variableSymbol} />
-          </dl>
+          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-stretch">
+            <dl className="grid flex-1 gap-px overflow-hidden rounded-3xl bg-sand-50/20 sm:grid-cols-2">
+              <PaymentFact label="Částka" value={state.amount ? `${state.amount.toLocaleString('cs-CZ')} Kč` : 'dle domluvy'} />
+              <PaymentFact label="Variabilní symbol" value={state.variableSymbol} />
+              <PaymentFact label="Číslo účtu" value={props.bankAccount ?? '–'} />
+              {state.iban && <PaymentFact label="IBAN" value={state.iban.replace(/(.{4})/g, '$1 ').trim()} small />}
+            </dl>
+            {state.qr && (
+              <figure className="flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl bg-sand-50 p-4 text-olive-900">
+                {/* SVG s QR kódem generuje náš server (knihovna qrcode), ne uživatel */}
+                <div className="size-44 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: state.qr }} />
+                <figcaption className="text-sm font-semibold">QR Platba – naskenujte v bance</figcaption>
+              </figure>
+            )}
+          </div>
+        )}
+        {state.emailSent && (
+          <p className="mt-6 text-sand-200">Platební údaje jsme vám poslali i e-mailem.</p>
         )}
       </div>
     )
@@ -281,11 +294,11 @@ function Checkbox({
   )
 }
 
-function PaymentFact({ label, value }: { label: string; value: string }) {
+function PaymentFact({ label, value, small = false }: { label: string; value: string; small?: boolean }) {
   return (
     <div className="bg-olive-700 p-5">
       <dt className="text-sm text-sand-200">{label}</dt>
-      <dd className="mt-1 font-display text-2xl text-sand-50">{value}</dd>
+      <dd className={`mt-1 font-display text-sand-50 ${small ? 'text-lg break-all' : 'text-2xl'}`}>{value}</dd>
     </div>
   )
 }
