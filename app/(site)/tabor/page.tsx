@@ -39,8 +39,8 @@ export default async function CampPage() {
   const nav = [
     current && page.currentSection?.title && { id: ids.current, label: page.currentSection.title },
     page.infoBlocks?.length && page.infoSection?.title && { id: ids.info, label: page.infoSection.title },
-    team.length && page.teamSection?.title && { id: ids.team, label: page.teamSection.title },
     page.packingList?.length && page.packingSection?.title && { id: ids.packing, label: page.packingSection.title },
+    team.length && page.teamSection?.title && { id: ids.team, label: page.teamSection.title },
     past.length && page.pastSection?.title && { id: ids.past, label: page.pastSection.title },
   ].filter(Boolean) as { id: string; label: string }[]
 
@@ -154,13 +154,6 @@ export default async function CampPage() {
         </Section>
       )}
 
-      {/* Vedoucí */}
-      {!!team.length && page.teamSection?.title && (
-        <Section id={ids.team} intro={page.teamSection}>
-          <TeamGrid members={team} onDark />
-        </Section>
-      )}
-
       {/* Co s sebou */}
       {!!page.packingList?.length && (
         <Section id={ids.packing} intro={page.packingSection} className="bg-sand-100">
@@ -188,10 +181,17 @@ export default async function CampPage() {
         </Section>
       )}
 
+      {/* Vedoucí */}
+      {!!team.length && page.teamSection?.title && (
+        <Section id={ids.team} intro={page.teamSection}>
+          <TeamGrid members={team} onDark />
+        </Section>
+      )}
+
       {/* Minulé ročníky */}
       {!!past.length && (
-        <Section id={ids.past} intro={page.pastSection}>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Section id={ids.past} intro={page.pastSection} className="bg-sand-100">
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {past.map((season, index) => {
               const gallery = toGalleryItems(season.gallery)
               const cancelled = season.status === 'cancelled'
@@ -200,8 +200,8 @@ export default async function CampPage() {
                   key={season._id}
                   as="li"
                   delay={(index % 3) * 80}
-                  className={`flex flex-col gap-4 rounded-[2rem] p-5 transition duration-300 hover:-translate-y-1 ${
-                    gallery.length ? 'bg-sand-100' : 'border border-sand-200'
+                  className={`flex flex-col gap-3 rounded-3xl p-3 transition duration-300 hover:-translate-y-1 ${
+                    gallery.length ? 'bg-sand-50' : 'border border-sand-300'
                   } ${cancelled ? 'opacity-60' : ''}`}
                 >
                   {gallery.length > 0 && (
@@ -212,9 +212,9 @@ export default async function CampPage() {
                       className="grid-cols-1"
                     />
                   )}
-                  <div className="flex items-baseline gap-4 px-1">
-                    <span className="font-display text-4xl text-ochre-600 tabular-nums">{season.year}</span>
-                    <span className="font-display text-xl leading-snug text-olive-900">
+                  <div className="flex flex-col gap-0.5 px-1 pb-1">
+                    <span className="font-display text-2xl text-ochre-600 tabular-nums">{season.year}</span>
+                    <span className="font-display text-base leading-snug text-olive-900">
                       {season.theme ?? season.summary}
                     </span>
                   </div>

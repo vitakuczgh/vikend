@@ -31,9 +31,9 @@
 
 html {
   scroll-behavior: smooth;
-  /* Plynulá velikost písma: 16 px do šířky ~1440 px, pak roste s obrazovkou až na 26 px (4K).
+  /* Plynulá velikost písma: 16 px do šířky ~1600 px, pak mírně roste až na 22 px (4K).
      Celý web je v rem, takže se úměrně zvětší text, mezery i šířka obsahu. */
-  font-size: clamp(100%, 0.5vw + 0.5625rem, 162.5%);
+  font-size: clamp(100%, 0.3vw + 0.7rem, 137.5%);
 }
 
 body {
