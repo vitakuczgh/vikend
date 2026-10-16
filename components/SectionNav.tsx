@@ -29,7 +29,7 @@ export function SectionNav({ items }: { items: Item[] }) {
   return (
     <nav
       aria-label="Sekce stránky"
-      className="sticky top-[81px] z-20 border-b border-sand-200 bg-sand-50/90 backdrop-blur-md sm:top-[89px]"
+      className="sticky top-[calc(5rem+1px)] z-20 border-b border-sand-200 bg-sand-50/90 backdrop-blur-md sm:top-[calc(5.5rem+1px)]"
     >
       <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6">
         {items.map((item) => (

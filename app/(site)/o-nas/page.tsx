@@ -56,7 +56,7 @@ export default async function AboutPage() {
                 <ol className="relative space-y-6 border-l-2 border-sand-300 pl-8">
                   {page.milestones.map((milestone) => (
                     <li key={milestone._key} className="relative">
-                      <span aria-hidden className="absolute top-2 -left-[41px] size-4 rounded-full border-4 border-sand-50 bg-ochre-500" />
+                      <span aria-hidden className="absolute top-2 -left-[calc(2.5rem+1px)] size-4 rounded-full border-4 border-sand-50 bg-ochre-500" />
                       <p className="font-display text-3xl text-ochre-600">{milestone.year}</p>
                       <p className="mt-1 text-ink-soft">{milestone.text}</p>
                     </li>
