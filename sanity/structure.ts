@@ -13,6 +13,7 @@ import {
   UsersIcon,
   WarningOutlineIcon,
   ArchiveIcon,
+  DocumentIcon,
 } from '@sanity/icons'
 import type { ListItemBuilder, StructureBuilder, StructureResolver } from 'sanity/structure'
 
@@ -108,6 +109,15 @@ function registrationsFor(
     ])
 }
 
+/** Text stránky webu (singleton) jako první položka ve složce. */
+function pageSingleton(S: StructureBuilder, type: string, title: string) {
+  return S.listItem()
+    .id(type)
+    .title(title)
+    .icon(DocumentIcon)
+    .child(S.document().schemaType(type).documentId(type).title(title))
+}
+
 const yearDesc = [{ field: 'year', direction: 'desc' as const }]
 const startDesc = [{ field: 'startDate', direction: 'desc' as const }]
 
@@ -120,6 +130,8 @@ function campSection(S: StructureBuilder) {
       S.list()
         .title('Letní tábor')
         .items([
+          pageSingleton(S, 'campPage', 'Texty stránky Letní tábor'),
+          S.divider(),
           S.listItem()
             .id('campSeasons')
             .title('Ročníky tábora')
@@ -165,6 +177,8 @@ function erasmusSection(S: StructureBuilder) {
       S.list()
         .title('Erasmus+')
         .items([
+          pageSingleton(S, 'erasmusPage', 'Texty stránky Erasmus+'),
+          S.divider(),
           filtered(S, {
             id: 'erasmusOffered',
             title: 'Aktuálně nabízené',
@@ -231,6 +245,8 @@ function adultsSection(S: StructureBuilder) {
       S.list()
         .title('Akce pro dospělé')
         .items([
+          pageSingleton(S, 'adultsPage', 'Texty stránky Akce pro dospělé'),
+          S.divider(),
           filtered(S, {
             id: 'adultUpcoming',
             title: 'Plánované akce',
@@ -281,15 +297,36 @@ function teamSection(S: StructureBuilder) {
     { field: 'name', direction: 'asc' as const },
   ]
   return S.listItem()
-    .id('team')
-    .title('Členové týmu')
+    .id('about')
+    .title('O nás a tým')
     .icon(UsersIcon)
     .child(
       S.list()
-        .title('Členové týmu')
+        .title('O nás a tým')
         .items([
-          filtered(S, { id: 'teamActive', title: 'Aktivní', type, filter: 'active != false', icon: UserIcon, ordering: order }),
+          pageSingleton(S, 'aboutPage', 'Texty stránky O nás'),
+          S.divider(),
+          filtered(S, { id: 'teamActive', title: 'Aktivní členové týmu', type, filter: 'active != false', icon: UserIcon, ordering: order }),
           filtered(S, { id: 'teamInactive', title: 'Bývalí členové', type, filter: 'active == false', icon: ArchiveIcon, ordering: order }),
+        ]),
+    )
+}
+
+function contactSection(S: StructureBuilder) {
+  const type = 'contactMessage'
+  const newest = [{ field: 'submittedAt', direction: 'desc' as const }]
+  return S.listItem()
+    .id('contact')
+    .title('Kontakt a zprávy')
+    .icon(EnvelopeIcon)
+    .child(
+      S.list()
+        .title('Kontakt a zprávy')
+        .items([
+          pageSingleton(S, 'contactPage', 'Texty stránky Kontakt'),
+          S.divider(),
+          filtered(S, { id: 'messagesNew', title: 'Nové zprávy', type, filter: 'status != "done"', icon: EnvelopeIcon, ordering: newest }),
+          filtered(S, { id: 'messagesDone', title: 'Vyřízené zprávy', type, filter: 'status == "done"', icon: ArchiveIcon, ordering: newest }),
         ]),
     )
 }
@@ -307,6 +344,7 @@ export const structure: StructureResolver = (S) =>
       erasmusSection(S),
       adultsSection(S),
       teamSection(S),
+      contactSection(S),
       S.divider(),
       S.listItem()
         .title('Nastavení webu')

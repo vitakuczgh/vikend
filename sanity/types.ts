@@ -15,6 +15,20 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: sanity/extract.json
+export type SectionIntro = {
+  _type: "sectionIntro";
+  title: string;
+  text?: string;
+};
+
+export type PageHero = {
+  _type: "pageHero";
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  image?: ImageWithAlt;
+};
+
 export type Payment = {
   _type: "payment";
   status: "unpaid" | "partial" | "paid" | "refunded";
@@ -147,7 +161,7 @@ export type AdultEvent = {
   _rev: string;
   title: string;
   slug: Slug;
-  kind?: "camp" | "weekend" | "trip" | "other";
+  kind: "retreat" | "camp";
   status: "planned" | "open" | "full" | "finished" | "cancelled";
   startDate?: string;
   endDate?: string;
@@ -370,6 +384,116 @@ export type SanityImageHotspot = {
   y: number;
   height: number;
   width: number;
+};
+
+export type ContactMessage = {
+  _id: string;
+  _type: "contactMessage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  status?: "new" | "done";
+  name?: string;
+  email?: string;
+  phone?: string;
+  topic?: "camp" | "erasmus" | "adults" | "other";
+  message?: string;
+  internalNote?: string;
+  submittedAt?: string;
+};
+
+export type ContactPage = {
+  _id: string;
+  _type: "contactPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: PageHero;
+  seoDescription?: string;
+  formSection?: SectionIntro;
+  formSuccess?: string;
+  mapSection?: SectionIntro;
+  location?: {
+    lat?: number;
+    lng?: number;
+  };
+  directions?: BlockContent;
+};
+
+export type AboutPage = {
+  _id: string;
+  _type: "aboutPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: PageHero;
+  seoDescription?: string;
+  storySection?: SectionIntro;
+  story?: BlockContent;
+  storyImage?: ImageWithAlt;
+  milestones?: Array<{
+    year: string;
+    text: string;
+    _type: "milestone";
+    _key: string;
+  }>;
+  teamSection?: SectionIntro;
+};
+
+export type AdultsPage = {
+  _id: string;
+  _type: "adultsPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: PageHero;
+  seoDescription?: string;
+  retreatSection?: SectionIntro;
+  campSection?: SectionIntro;
+  emptyText?: string;
+};
+
+export type ErasmusPage = {
+  _id: string;
+  _type: "erasmusPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: PageHero;
+  seoDescription?: string;
+  about?: BlockContent;
+  euNotice?: string;
+  currentSection?: SectionIntro;
+  hostingSection?: SectionIntro;
+  sendingSection?: SectionIntro;
+};
+
+export type CampPage = {
+  _id: string;
+  _type: "campPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: PageHero;
+  seoDescription?: string;
+  currentSection?: SectionIntro;
+  infoSection?: SectionIntro;
+  packingSection?: SectionIntro;
+  pastSection?: SectionIntro;
+  infoBlocks?: Array<{
+    title: string;
+    text?: BlockContent;
+    image?: ImageWithAlt;
+    _type: "infoBlock";
+    _key: string;
+  }>;
+  packingList?: Array<{
+    title: string;
+    items?: Array<string>;
+    _type: "packingGroup";
+    _key: string;
+  }>;
+  packingNote?: string;
 };
 
 export type HomePage = {
@@ -602,6 +726,8 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SectionIntro
+  | PageHero
   | Payment
   | LocaleBlockContent
   | LocaleText
@@ -625,6 +751,12 @@ export type AllSanitySchemaTypes =
   | CampSeason
   | SanityImageCrop
   | SanityImageHotspot
+  | ContactMessage
+  | ContactPage
+  | AboutPage
+  | AdultsPage
+  | ErasmusPage
+  | CampPage
   | HomePage
   | SiteSettings
   | SanityImagePaletteSwatch

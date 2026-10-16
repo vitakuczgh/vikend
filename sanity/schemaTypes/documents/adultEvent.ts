@@ -4,11 +4,9 @@ import { defineField, defineType } from 'sanity'
 import { eventStatuses, labelFor } from '../constants'
 import { galleryField } from '../objects/gallery'
 
-const kinds = [
+export const adultEventKinds = [
+  { title: 'Novoroční retreat', value: 'retreat' },
   { title: 'Tábor pro dospělé', value: 'camp' },
-  { title: 'Víkendová akce', value: 'weekend' },
-  { title: 'Výlet', value: 'trip' },
-  { title: 'Jiné', value: 'other' },
 ]
 
 export const adultEvent = defineType({
@@ -38,7 +36,8 @@ export const adultEvent = defineType({
       type: 'string',
       group: 'basic',
       initialValue: 'camp',
-      options: { list: kinds, layout: 'radio', direction: 'horizontal' },
+      options: { list: adultEventKinds, layout: 'radio', direction: 'horizontal' },
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'status',
