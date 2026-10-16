@@ -1,4 +1,4 @@
-import { CheckmarkIcon, ClipboardIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
+import { CheckmarkIcon, ClipboardIcon, CreditCardIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
 import {
   Badge,
   Box,
@@ -251,9 +251,10 @@ export function RegistrationsTool() {
     toast.push({
       status: failed ? 'warning' : 'success',
       title: `Odesláno připomínek: ${data.sent ?? 0}`,
-      description: [failed && `Nepovedlo se: ${failed}`, data.skipped && `Přeskočeno (zaplaceno/bez e-mailu): ${data.skipped}`]
-        .filter(Boolean)
-        .join(' · ') || undefined,
+      description:
+        [failed && `Nepovedlo se: ${failed}`, data.skipped && `Přeskočeno (zaplaceno/bez e-mailu): ${data.skipped}`]
+          .filter(Boolean)
+          .join(' · ') || undefined,
     })
     return 'ok' as const
   }
@@ -293,6 +294,41 @@ export function RegistrationsTool() {
       .catch(() => undefined)
   }
 
+  type SyncResult = {
+    new?: number
+    matched?: number
+    unmatched?: number
+    markedPaid?: number
+    receiptsSent?: number
+    error?: string
+  }
+
+  async function syncPayments() {
+    setBusy('sync')
+    const { status, data } = await callAdmin<SyncResult>('/api/admin/payments', {})
+    setBusy(null)
+    if (status !== 200) {
+      toast.push({
+        status: status === 429 ? 'warning' : 'error',
+        title: 'Kontrola plateb se nepovedla',
+        description: data.error,
+      })
+      return
+    }
+    toast.push({
+      status: data.unmatched ? 'warning' : 'success',
+      title: data.new ? `Nových plateb: ${data.new}, spárováno ${data.matched}` : 'Žádné nové platby',
+      description:
+        [
+          data.markedPaid && `Nově zaplaceno: ${data.markedPaid}`,
+          data.receiptsSent && `Potvrzení odeslána: ${data.receiptsSent}`,
+          data.unmatched && `Nespárované (viz Platby z banky): ${data.unmatched}`,
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined,
+    })
+  }
+
   const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.email)
 
   async function remindAllUnpaid() {
@@ -301,14 +337,20 @@ export function RegistrationsTool() {
     const result = await sendReminders(unpaidActive.map(idOf))
     setBusy(null)
     if (result === 'not-configured') {
-      toast.push({ status: 'warning', title: 'Hromadné připomínky půjdou, až bude nastavené odesílání e-mailů (Resend).' })
+      toast.push({
+        status: 'warning',
+        title: 'Hromadné připomínky půjdou, až bude nastavené odesílání e-mailů (Resend).',
+      })
     }
   }
 
   async function copyUnpaidEmails() {
     const emails = [
       ...new Set(
-        active.filter((item) => !isPaid(item) && !isRefunded(item)).map((item) => item.email).filter(Boolean),
+        active
+          .filter((item) => !isPaid(item) && !isRefunded(item))
+          .map((item) => item.email)
+          .filter(Boolean),
       ),
     ]
     await navigator.clipboard.writeText(emails.join(', '))
@@ -336,22 +378,42 @@ export function RegistrationsTool() {
                 Stav plateb se ukládá přímo do přihlášek. Seznam se obnovuje sám.
               </Text>
             </Stack>
-            <Box style={{ minWidth: 280 }}>
-              <Select
-                value={sourceId}
-                onChange={(event) => {
-                  setRegistrations(null)
-                  setSourceId(event.currentTarget.value)
-                }}
+            <Flex gap={2} wrap="wrap" align="center">
+              <Tooltip
+                content={
+                  <Box padding={2}>
+                    <Text size={1}>
+                      Stáhne příchozí platby z Fio banky a spáruje je podle VS. Běží i automaticky každé ráno.
+                    </Text>
+                  </Box>
+                }
+                portal
               >
-                {sources.map((item) => (
-                  <option key={item._id} value={item._id}>
-                    {item._type === 'adultEvent' ? 'Dospělí: ' : ''}
-                    {item.label}
-                  </option>
-                ))}
-              </Select>
-            </Box>
+                <Button
+                  icon={CreditCardIcon}
+                  mode="ghost"
+                  text="Zkontrolovat platby v bance"
+                  loading={busy === 'sync'}
+                  onClick={syncPayments}
+                />
+              </Tooltip>
+              <Box style={{ minWidth: 280 }}>
+                <Select
+                  value={sourceId}
+                  onChange={(event) => {
+                    setRegistrations(null)
+                    setSourceId(event.currentTarget.value)
+                  }}
+                >
+                  {sources.map((item) => (
+                    <option key={item._id} value={item._id}>
+                      {item._type === 'adultEvent' ? 'Dospělí: ' : ''}
+                      {item.label}
+                    </option>
+                  ))}
+                </Select>
+              </Box>
+            </Flex>
           </Flex>
 
           <Grid columns={[2, 2, 4]} gap={3}>
@@ -443,7 +505,11 @@ export function RegistrationsTool() {
                       <tr key={item._id}>
                         <td style={cell()}>
                           <Stack space={2}>
-                            <IntentLink intent="edit" params={{ id: item._id, type: item._type }} style={{ color: 'inherit' }}>
+                            <IntentLink
+                              intent="edit"
+                              params={{ id: item._id, type: item._type }}
+                              style={{ color: 'inherit' }}
+                            >
                               <Text weight="semibold">{item.name.trim() || 'Bez jména'}</Text>
                             </IntentLink>
                             <Text size={1} muted>
@@ -499,7 +565,14 @@ export function RegistrationsTool() {
                         <td style={{ ...cell(), textAlign: 'right', whiteSpace: 'nowrap' }}>
                           {!isPaid(item) && !isCancelled(item) && (
                             <Flex gap={2} justify="flex-end">
-                              <Tooltip content={<Box padding={2}><Text size={1}>Pošle e-mail s platebními údaji a QR kódem</Text></Box>} portal>
+                              <Tooltip
+                                content={
+                                  <Box padding={2}>
+                                    <Text size={1}>Pošle e-mail s platebními údaji a QR kódem</Text>
+                                  </Box>
+                                }
+                                portal
+                              >
                                 <Button
                                   icon={EnvelopeIcon}
                                   mode="ghost"
@@ -537,14 +610,19 @@ export function RegistrationsTool() {
           footer={
             <Flex gap={2} justify="flex-end" padding={3}>
               <Button mode="ghost" text="Zrušit" onClick={() => setConfirmBulk(false)} />
-              <Button tone="caution" icon={EnvelopeIcon} text={`Odeslat ${unpaidActive.length} e-mailů`} onClick={remindAllUnpaid} />
+              <Button
+                tone="caution"
+                icon={EnvelopeIcon}
+                text={`Odeslat ${unpaidActive.length} e-mailů`}
+                onClick={remindAllUnpaid}
+              />
             </Flex>
           }
         >
           <Box padding={4}>
             <Text>
-              Každý dostane e-mail s částkou, variabilním symbolem a QR kódem ({source?.label}). Text připomínky upravíte v
-              Nastavení webu → Přihlášky.
+              Každý dostane e-mail s částkou, variabilním symbolem a QR kódem ({source?.label}). Text připomínky
+              upravíte v Nastavení webu → Přihlášky.
             </Text>
           </Box>
         </Dialog>

@@ -23,6 +23,13 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 - `sanity/env.ts` – načítá `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`
 - Dataset `production` je **soukromý** (přihlášky s osobními údaji dětí). Web čte přes `SANITY_API_READ_TOKEN` (role Viewer) v `sanity/lib/client.ts`, který je jen pro server (`server-only`). Token nikdy neposílej do prohlížeče a nepoužívej `NEXT_PUBLIC_` prefix. Zápis (ukládání přihlášek) jde přes `sanity/lib/writeClient.ts` se `SANITY_API_WRITE_TOKEN` (role Editor) – jen v Server Actions.
 
+## Platby a e-maily
+
+- Po přihlášce odejde potvrzení s platebními údaji a QR Platbou (`lib/email/registrationEmails.ts`, šablona `lib/email/template.ts`, QR/IBAN `lib/payments/qr.ts`). Texty e-mailů jsou ve Studiu (Nastavení webu → Přihlášky).
+- Platby se párují podle variabilního symbolu z Fio banky (`lib/payments/fio.ts`): každé ráno přes Vercel Cron (`/api/cron/fio`, `vercel.json`) a tlačítkem ve Studiu. Každý pohyb se uloží jako `bankPayment` jen jednou.
+- API pro Studio (`/api/admin/*`) ověřuje přihlašovací token Studia u Sanity (`lib/studioAuth.ts`) – jen administrátor/editor projektu.
+- Proměnné prostředí (vše jen na serveru, v Vercelu jako Sensitive): `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM` (např. `Tábor Víkend <tabor@domena.cz>`), `FIO_API_TOKEN`, `CRON_SECRET`. Bez Resend/Fio klíčů se e-maily a párování jen přeskočí.
+
 ## Práce s obsahem
 
 - Data načítej přes `sanityFetch` z `sanity/lib/live.ts` a GROQ dotazy pojmenované pomocí `defineQuery` z `next-sanity`.
