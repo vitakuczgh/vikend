@@ -140,3 +140,16 @@ export const ADULTS_PAGE_QUERY = defineQuery(`{
   },
   "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ ${adultEventFields} }
 }`)
+
+export const ABOUT_PAGE_QUERY = defineQuery(`{
+  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{
+    hero{ eyebrow, title, text, image{ ${imageFields} } },
+    seoDescription, storySection, story, storyImage{ ${imageFields} },
+    milestones[]{ _key, year, text },
+    teamSection
+  },
+  "team": *[_type == "teamMember" && active != false] | order(order asc, name asc){
+    _id, name, nickname, role, quote, sections,
+    photo{ ${imageFields} }
+  }
+}`)
