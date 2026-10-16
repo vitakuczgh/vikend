@@ -29,7 +29,7 @@ export function EventCard({ title, image, meta, status, summary, gallery = [], c
       as="article"
       delay={delay}
       className={`group flex flex-col overflow-hidden rounded-[2rem] transition duration-300 hover:-translate-y-1 ${
-        compact ? 'bg-sand-100' : 'bg-sand-100 shadow-sm hover:shadow-lg hover:shadow-olive-900/10'
+        compact ? 'border border-sand-200 bg-sand-50' : 'bg-sand-100 shadow-sm hover:shadow-lg hover:shadow-olive-900/10'
       }`}
     >
       {!compact && image?.asset && (

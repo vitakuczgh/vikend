@@ -60,7 +60,7 @@ export function Gallery({ items, alt, preview = items.length, className = '' }: 
                 className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
               />
               {i === shown.length - 1 && rest > 0 && (
-                <span className="absolute right-3 bottom-3 rounded-full bg-olive-900/85 px-3 py-1 text-sm font-semibold text-sand-50 backdrop-blur-sm">
+                <span className="absolute right-2 bottom-2 rounded-full bg-olive-900/85 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-sand-50 backdrop-blur-sm">
                   +{rest} {rest >= 5 ? 'fotek' : rest > 1 ? 'fotky' : 'fotka'}
                 </span>
               )}
