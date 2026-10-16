@@ -110,6 +110,14 @@ export const erasmusProject = defineType({
       group: 'application',
     }),
 
+    defineField({
+      name: 'team',
+      title: 'Tým této akce',
+      description: 'Vedoucí a organizátoři právě téhle akce. Když zůstane prázdné, ukáže se tým celé části webu.',
+      type: 'array',
+      group: 'content',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'teamMember' }] })],
+    }),
     galleryField({ group: 'gallery' }),
   ],
   orderings: [{ title: 'Od nejnovější', name: 'startDesc', by: [{ field: 'startDate', direction: 'desc' }] }],

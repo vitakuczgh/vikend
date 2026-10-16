@@ -139,6 +139,14 @@ export const campSeason = defineType({
       ],
     }),
 
+    defineField({
+      name: 'team',
+      title: 'Tým této akce',
+      description: 'Vedoucí a organizátoři právě téhle akce. Když zůstane prázdné, ukáže se tým celé části webu.',
+      type: 'array',
+      group: 'content',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'teamMember' }] })],
+    }),
     galleryField({ group: 'gallery' }),
   ],
   orderings: [{ title: 'Rok (od nejnovějšího)', name: 'yearDesc', by: [{ field: 'year', direction: 'desc' }] }],

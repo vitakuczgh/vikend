@@ -7,6 +7,7 @@ import { RichText } from '@/components/RichText'
 import { Section } from '@/components/Section'
 import { SectionNav } from '@/components/SectionNav'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
+import { TeamGrid } from '@/components/TeamGrid'
 import { formatDate, formatDateRange } from '@/lib/format'
 import { toGalleryItems } from '@/lib/gallery'
 import { cachedSanity } from '@/sanity/lib/live'
@@ -14,7 +15,7 @@ import { ERASMUS_PAGE_QUERY } from '@/sanity/lib/queries'
 import type { ERASMUS_PAGE_QUERY_RESULT } from '@/sanity/types'
 import { eventStatuses, labelFor } from '@/sanity/schemaTypes/constants'
 
-const ids = { current: 'aktualni-projekty', hosting: 'nami-poradane', sending: 'kam-jsme-vyslali' }
+const ids = { current: 'aktualni-projekty', hosting: 'nami-poradane', sending: 'kam-jsme-vyslali', team: 'organizatori' }
 
 type Project = ERASMUS_PAGE_QUERY_RESULT['current'][number]
 
@@ -52,6 +53,11 @@ function ProjectGrid({ projects, compact = false }: { projects: Project[]; compa
           gallery={toGalleryItems(project.gallery, project.title ?? 'Erasmus+')}
         >
           {!compact && project.costInfo && <p className="text-sm leading-relaxed text-ink-soft">{project.costInfo}</p>}
+          {!!project.teamNames?.length && (
+            <p className="text-sm text-ink-soft">
+              <span className="font-semibold text-olive-800">Za nás:</span> {project.teamNames.filter(Boolean).join(', ')}
+            </p>
+          )}
           {!!project.partners?.length && (
             <p className="text-sm text-ink-soft">
               {project.partners.map((partner) => [partner.name, partner.country && `(${partner.country})`].filter(Boolean).join(' ')).join(' · ')}
@@ -82,6 +88,7 @@ export default async function ErasmusPage() {
     page.currentSection?.title && { id: ids.current, label: page.currentSection.title },
     hosting.length && page.hostingSection?.title && { id: ids.hosting, label: page.hostingSection.title },
     sending.length && page.sendingSection?.title && { id: ids.sending, label: page.sendingSection.title },
+    data.team.length && page.teamSection?.title && { id: ids.team, label: page.teamSection.title },
   ].filter(Boolean) as { id: string; label: string }[]
 
   return (
@@ -115,6 +122,12 @@ export default async function ErasmusPage() {
       {!!sending.length && (
         <Section id={ids.sending} intro={page.sendingSection}>
           <ProjectGrid projects={sending} compact />
+        </Section>
+      )}
+
+      {!!data.team.length && page.teamSection?.title && (
+        <Section id={ids.team} intro={page.teamSection} className="bg-sand-100">
+          <TeamGrid members={data.team} />
         </Section>
       )}
 

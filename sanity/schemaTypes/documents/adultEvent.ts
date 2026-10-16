@@ -1,5 +1,5 @@
 import { CalendarIcon } from '@sanity/icons'
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
 
 import { eventStatuses, labelFor } from '../constants'
 import { galleryField } from '../objects/gallery'
@@ -67,6 +67,14 @@ export const adultEvent = defineType({
     defineField({ name: 'description', title: 'Popis', type: 'blockContent', group: 'content' }),
     defineField({ name: 'coverImage', title: 'Hlavní obrázek', type: 'imageWithAlt', group: 'content' }),
 
+    defineField({
+      name: 'team',
+      title: 'Tým této akce',
+      description: 'Vedoucí a organizátoři právě téhle akce. Když zůstane prázdné, ukáže se tým celé části webu.',
+      type: 'array',
+      group: 'content',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'teamMember' }] })],
+    }),
     galleryField({ group: 'gallery' }),
   ],
   orderings: [{ title: 'Od nejnovější', name: 'startDesc', by: [{ field: 'startDate', direction: 'desc' }] }],

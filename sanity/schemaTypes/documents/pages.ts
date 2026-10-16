@@ -38,6 +38,13 @@ export const campPage = defineType({
     defineField({ name: 'infoSection', title: 'Sekce: jak to u nás chodí', type: 'sectionIntro', group: 'sections' }),
     defineField({ name: 'packingSection', title: 'Sekce: co s sebou', type: 'sectionIntro', group: 'sections' }),
     defineField({ name: 'pastSection', title: 'Sekce: minulé ročníky', type: 'sectionIntro', group: 'sections' }),
+    defineField({
+      name: 'teamSection',
+      title: 'Sekce: vedoucí',
+      description: 'Ukáže tým letošního ročníku, případně všechny členy označené „Letní tábor“.',
+      type: 'sectionIntro',
+      group: 'sections',
+    }),
 
     defineField({
       name: 'infoBlocks',
@@ -115,6 +122,13 @@ export const erasmusPage = defineType({
     }),
     defineField({ name: 'hostingSection', title: 'Sekce: námi pořádané', type: 'sectionIntro', group: 'sections' }),
     defineField({ name: 'sendingSection', title: 'Sekce: kam jsme vyslali', type: 'sectionIntro', group: 'sections' }),
+    defineField({
+      name: 'teamSection',
+      title: 'Sekce: organizátoři',
+      description: 'Ukáže členy týmu označené „Erasmus+“.',
+      type: 'sectionIntro',
+      group: 'sections',
+    }),
   ],
   preview: { prepare: () => ({ title: 'Stránka Erasmus+' }) },
 })
@@ -133,6 +147,13 @@ export const adultsPage = defineType({
     seo,
     defineField({ name: 'retreatSection', title: 'Sekce: novoroční retreaty', type: 'sectionIntro', group: 'sections' }),
     defineField({ name: 'campSection', title: 'Sekce: tábory pro dospělé', type: 'sectionIntro', group: 'sections' }),
+    defineField({
+      name: 'teamSection',
+      title: 'Sekce: organizátoři',
+      description: 'Ukáže členy týmu označené „Akce pro dospělé“.',
+      type: 'sectionIntro',
+      group: 'sections',
+    }),
     defineField({
       name: 'emptyText',
       title: 'Text, když není žádná plánovaná akce',
@@ -177,7 +198,13 @@ export const aboutPage = defineType({
         }),
       ],
     }),
-    defineField({ name: 'teamSection', title: 'Sekce: tým', type: 'sectionIntro', group: 'team' }),
+    defineField({
+      name: 'teamSection',
+      title: 'Sekce: jádro spolku',
+      description: 'Ukáže členy týmu označené „Jádro spolku“.',
+      type: 'sectionIntro',
+      group: 'team',
+    }),
   ],
   preview: { prepare: () => ({ title: 'Stránka O nás' }) },
 })

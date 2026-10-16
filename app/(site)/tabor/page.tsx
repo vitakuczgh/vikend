@@ -9,6 +9,7 @@ import { SanityImage } from '@/components/SanityImage'
 import { Section } from '@/components/Section'
 import { SectionNav } from '@/components/SectionNav'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
+import { TeamGrid } from '@/components/TeamGrid'
 import { Hills, Treeline } from '@/components/Treeline'
 import { toGalleryItems } from '@/lib/gallery'
 import { seasonFacts } from '@/lib/season'
@@ -16,7 +17,7 @@ import { cachedSanity } from '@/sanity/lib/live'
 import { CAMP_PAGE_QUERY } from '@/sanity/lib/queries'
 
 // Kotvy sekcí (technické adresy, texty nadpisů jsou ve Studiu)
-const ids = { current: 'letosni-tabor', info: 'jak-to-chodi', packing: 'co-s-sebou', past: 'minule-rocniky' }
+const ids = { current: 'letosni-tabor', info: 'jak-to-chodi', team: 'vedouci', packing: 'co-s-sebou', past: 'minule-rocniky' }
 
 function getData() {
   return cachedSanity({ query: CAMP_PAGE_QUERY, perspective: 'published', stega: false })
@@ -31,10 +32,13 @@ export default async function CampPage() {
   const { data } = await getData()
   const { page, current, past } = data
   if (!page) return null
+  // Tým letošního ročníku, a když není vyplněný, všichni vedoucí tábora
+  const team = current?.team?.length ? current.team : data.campTeam
 
   const nav = [
     current && page.currentSection?.title && { id: ids.current, label: page.currentSection.title },
     page.infoBlocks?.length && page.infoSection?.title && { id: ids.info, label: page.infoSection.title },
+    team.length && page.teamSection?.title && { id: ids.team, label: page.teamSection.title },
     page.packingList?.length && page.packingSection?.title && { id: ids.packing, label: page.packingSection.title },
     past.length && page.pastSection?.title && { id: ids.past, label: page.pastSection.title },
   ].filter(Boolean) as { id: string; label: string }[]
@@ -143,6 +147,13 @@ export default async function CampPage() {
               </Reveal>
             ))}
           </div>
+        </Section>
+      )}
+
+      {/* Vedoucí */}
+      {!!team.length && page.teamSection?.title && (
+        <Section id={ids.team} intro={page.teamSection}>
+          <TeamGrid members={team} onDark />
         </Section>
       )}
 

@@ -307,7 +307,12 @@ function teamSection(S: StructureBuilder) {
         .items([
           pageSingleton(S, 'aboutPage', 'Texty stránky O nás'),
           S.divider(),
-          filtered(S, { id: 'teamActive', title: 'Aktivní členové týmu', type, filter: 'active != false', icon: UserIcon, ordering: order }),
+          filtered(S, { id: 'teamCore', title: 'Jádro spolku', type, filter: 'active != false && "core" in sections', icon: UsersIcon, ordering: order }),
+          filtered(S, { id: 'teamCamp', title: 'Vedoucí tábora', type, filter: 'active != false && "camp" in sections', icon: SunIcon, ordering: order }),
+          filtered(S, { id: 'teamErasmus', title: 'Organizátoři Erasmus+', type, filter: 'active != false && "erasmus" in sections', icon: EarthGlobeIcon, ordering: order }),
+          filtered(S, { id: 'teamAdults', title: 'Organizátoři akcí pro dospělé', type, filter: 'active != false && "adults" in sections', icon: CalendarIcon, ordering: order }),
+          S.divider(),
+          filtered(S, { id: 'teamActive', title: 'Všichni aktivní členové', type, filter: 'active != false', icon: UserIcon, ordering: order }),
           filtered(S, { id: 'teamInactive', title: 'Bývalí členové', type, filter: 'active == false', icon: ArchiveIcon, ordering: order }),
         ]),
     )

@@ -187,6 +187,13 @@ export type AdultRegistration = {
   payment?: Payment;
 };
 
+export type TeamMemberReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "teamMember";
+};
+
 export type AdultEvent = {
   _id: string;
   _type: "adultEvent";
@@ -207,6 +214,11 @@ export type AdultEvent = {
   summary?: string;
   description?: BlockContent;
   coverImage?: ImageWithAlt;
+  team?: Array<
+    {
+      _key: string;
+    } & TeamMemberReference
+  >;
   gallery?: Array<
     {
       _key: string;
@@ -284,6 +296,11 @@ export type ErasmusProject = {
   applicationDeadline?: string;
   capacity?: number;
   costInfo?: LocaleText;
+  team?: Array<
+    {
+      _key: string;
+    } & TeamMemberReference
+  >;
   gallery?: Array<
     {
       _key: string;
@@ -397,6 +414,11 @@ export type CampSeason = {
     _type: "downloadFile";
     _key: string;
   }>;
+  team?: Array<
+    {
+      _key: string;
+    } & TeamMemberReference
+  >;
   gallery?: Array<
     {
       _key: string;
@@ -484,6 +506,7 @@ export type AdultsPage = {
   seoDescription?: string;
   retreatSection?: SectionIntro;
   campSection?: SectionIntro;
+  teamSection?: SectionIntro;
   emptyText?: string;
 };
 
@@ -501,6 +524,7 @@ export type ErasmusPage = {
   emptyText?: string;
   hostingSection?: SectionIntro;
   sendingSection?: SectionIntro;
+  teamSection?: SectionIntro;
 };
 
 export type CampPage = {
@@ -515,6 +539,7 @@ export type CampPage = {
   infoSection?: SectionIntro;
   packingSection?: SectionIntro;
   pastSection?: SectionIntro;
+  teamSection?: SectionIntro;
   infoBlocks?: Array<{
     title: string;
     text?: BlockContent;
@@ -786,6 +811,7 @@ export type AllSanitySchemaTypes =
   | TeamMember
   | AdultEventReference
   | AdultRegistration
+  | TeamMemberReference
   | AdultEvent
   | Slug
   | ErasmusProjectReference
@@ -1017,7 +1043,7 @@ export type CAMP_REGISTRATION_PAGE_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: CAMP_PAGE_QUERY
-// Query: {  "page": *[_type == "campPage" && _id == "campPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription,    currentSection, infoSection, packingSection, pastSection,    infoBlocks[]{ _key, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    packingList[]{ _key, title, items },    packingNote  },  "current": *[_type == "campSeason"] | order(year desc)[0]{    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },    coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    documents[]{   _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension },    gallery[]{   _key, asset, hotspot, crop, alt, caption }  },  "past": *[_type == "campSeason"] | order(year desc)[1...100]{    _id, year, theme, status, summary,    coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    gallery[]{   _key, asset, hotspot, crop, alt, caption }  },  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle}
+// Query: {  "page": *[_type == "campPage" && _id == "campPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription,    currentSection, infoSection, packingSection, pastSection, teamSection,    infoBlocks[]{ _key, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    packingList[]{ _key, title, items },    packingNote  },  "current": *[_type == "campSeason"] | order(year desc)[0]{    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },    coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    documents[]{   _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension },    gallery[]{   _key, asset, hotspot, crop, alt, caption },    "team": team[]->[active != false]{   _id, name, nickname, role, quote,  photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } }  },  "campTeam": *[_type == "teamMember" && active != false && "camp" in sections] | order(order asc, name asc){   _id, name, nickname, role, quote,  photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },  "past": *[_type == "campSeason"] | order(year desc)[1...100]{    _id, year, theme, status, summary,    coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    gallery[]{   _key, asset, hotspot, crop, alt, caption }  },  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle}
 export type CAMP_PAGE_QUERY_RESULT = {
   page: {
     hero: {
@@ -1038,6 +1064,7 @@ export type CAMP_PAGE_QUERY_RESULT = {
     infoSection: SectionIntro | null;
     packingSection: SectionIntro | null;
     pastSection: SectionIntro | null;
+    teamSection: SectionIntro | null;
     infoBlocks: Array<{
       _key: string;
       title: string;
@@ -1102,7 +1129,37 @@ export type CAMP_PAGE_QUERY_RESULT = {
       alt: string | null;
       caption: string | null;
     }> | null;
+    team: Array<{
+      _id: string;
+      name: string;
+      nickname: string | null;
+      role: string | null;
+      quote: string | null;
+      photo: {
+        asset: SanityImageAssetReference | null;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string | null;
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    }> | null;
   } | null;
+  campTeam: Array<{
+    _id: string;
+    name: string;
+    nickname: string | null;
+    role: string | null;
+    quote: string | null;
+    photo: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  }>;
   past: Array<{
     _id: string;
     year: number;
@@ -1131,7 +1188,7 @@ export type CAMP_PAGE_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: ERASMUS_PAGE_QUERY
-// Query: {  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, about, euNotice, emptyText,    currentSection, hostingSection, sendingSection  },  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } },  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } },  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } }}
+// Query: {  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, about, euNotice, emptyText,    currentSection, hostingSection, sendingSection, teamSection  },  "team": *[_type == "teamMember" && active != false && "erasmus" in sections] | order(order asc, name asc){   _id, name, nickname, role, quote,  photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  "teamNames": team[]->name,  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } },  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  "teamNames": team[]->name,  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } },  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,  partners[]{ _key, name, country, url },  "teamNames": team[]->name,  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } }}
 export type ERASMUS_PAGE_QUERY_RESULT = {
   page: {
     hero: {
@@ -1154,7 +1211,23 @@ export type ERASMUS_PAGE_QUERY_RESULT = {
     currentSection: SectionIntro | null;
     hostingSection: SectionIntro | null;
     sendingSection: SectionIntro | null;
+    teamSection: SectionIntro | null;
   } | null;
+  team: Array<{
+    _id: string;
+    name: string;
+    nickname: string | null;
+    role: string | null;
+    quote: string | null;
+    photo: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  }>;
   current: Array<{
     _id: string;
     role: "hosting" | "sending";
@@ -1179,6 +1252,7 @@ export type ERASMUS_PAGE_QUERY_RESULT = {
       country: string | null;
       url: string | null;
     }> | null;
+    teamNames: Array<string> | null;
     coverImage: {
       asset: SanityImageAssetReference | null;
       hotspot: SanityImageHotspot | null;
@@ -1220,6 +1294,7 @@ export type ERASMUS_PAGE_QUERY_RESULT = {
       country: string | null;
       url: string | null;
     }> | null;
+    teamNames: Array<string> | null;
     coverImage: {
       asset: SanityImageAssetReference | null;
       hotspot: SanityImageHotspot | null;
@@ -1261,6 +1336,7 @@ export type ERASMUS_PAGE_QUERY_RESULT = {
       country: string | null;
       url: string | null;
     }> | null;
+    teamNames: Array<string> | null;
     coverImage: {
       asset: SanityImageAssetReference | null;
       hotspot: SanityImageHotspot | null;
@@ -1282,7 +1358,7 @@ export type ERASMUS_PAGE_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: ADULTS_PAGE_QUERY
-// Query: {  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, retreatSection, campSection, emptyText  },  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){   _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } }}
+// Query: {  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, retreatSection, campSection, teamSection, emptyText  },  "team": *[_type == "teamMember" && active != false && "adults" in sections] | order(order asc, name asc){   _id, name, nickname, role, quote,  photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){   _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,  "teamNames": team[]->name,  coverImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },  gallery[]{   _key, asset, hotspot, crop, alt, caption } }}
 export type ADULTS_PAGE_QUERY_RESULT = {
   page: {
     hero: {
@@ -1301,8 +1377,24 @@ export type ADULTS_PAGE_QUERY_RESULT = {
     seoDescription: string | null;
     retreatSection: SectionIntro | null;
     campSection: SectionIntro | null;
+    teamSection: SectionIntro | null;
     emptyText: string | null;
   } | null;
+  team: Array<{
+    _id: string;
+    name: string;
+    nickname: string | null;
+    role: string | null;
+    quote: string | null;
+    photo: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  }>;
   events: Array<{
     _id: string;
     kind: "camp" | "retreat";
@@ -1317,6 +1409,7 @@ export type ADULTS_PAGE_QUERY_RESULT = {
     priceNote: string | null;
     capacity: number | null;
     registrationOpen: boolean | null;
+    teamNames: Array<string> | null;
     coverImage: {
       asset: SanityImageAssetReference | null;
       hotspot: SanityImageHotspot | null;
@@ -1338,7 +1431,7 @@ export type ADULTS_PAGE_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: ABOUT_PAGE_QUERY
-// Query: {  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, storySection, story, storyImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    milestones[]{ _key, year, text },    teamSection  },  "team": *[_type == "teamMember" && active != false] | order(order asc, name asc){    _id, name, nickname, role, quote, sections,    photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }  }}
+// Query: {  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, storySection, story, storyImage{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions },    milestones[]{ _key, year, text },    teamSection  },  "team": *[_type == "teamMember" && active != false && "core" in sections] | order(order asc, name asc){   _id, name, nickname, role, quote,  photo{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } }}
 export type ABOUT_PAGE_QUERY_RESULT = {
   page: {
     hero: {
@@ -1378,7 +1471,6 @@ export type ABOUT_PAGE_QUERY_RESULT = {
     nickname: string | null;
     role: string | null;
     quote: string | null;
-    sections: Array<string> | null;
     photo: {
       asset: SanityImageAssetReference | null;
       hotspot: SanityImageHotspot | null;
@@ -1446,10 +1538,10 @@ declare module "@sanity/client" {
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    tagline,\n    description,\n    logo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    mainNavigation[]{ _key, label, href },\n    headerCta{ label, href },\n    contact,\n    organization,\n    socialLinks[]{ _key, platform, url },\n    footerText,\n    footerContactHeading,\n    footerLinksHeading,\n    footerNavigation[]{ _key, label, href }\n  }\n': SETTINGS_QUERY_RESULT;
     '\n  *[_type == "homePage" && _id == "homePage"][0]{\n    hero{\n      eyebrow, title, text,\n      primaryCta{ label, href },\n      secondaryCta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    highlight{\n      eyebrow, title, text,\n      facts[]{ _key, label, value },\n      cta{ label, href },\n      image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    pillars{\n      title, text,\n      cards[]{\n        _key, title, text, tone,\n        link{ label, href },\n        image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n      }\n    },\n    about{\n      eyebrow, title, text,\n      stats[]{ _key, value, label },\n      link{ label, href }\n    },\n    closingCta{\n      title, text,\n      cta{ label, href }\n    }\n  }\n': HOME_QUERY_RESULT;
     '{\n  "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{\n    year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    registrationForm,\n    "bankAccount": organization.bankAccount,\n    "contactEmail": contact.email,\n    "contactPhone": contact.phone\n  }\n}': CAMP_REGISTRATION_PAGE_QUERY_RESULT;
-    '{\n  "page": *[_type == "campPage" && _id == "campPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription,\n    currentSection, infoSection, packingSection, pastSection,\n    infoBlocks[]{ _key, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    packingList[]{ _key, title, items },\n    packingNote\n  },\n  "current": *[_type == "campSeason"] | order(year desc)[0]{\n    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    documents[]{ \n  _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n  },\n  "past": *[_type == "campSeason"] | order(year desc)[1...100]{\n    _id, year, theme, status, summary,\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n  },\n  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle\n}': CAMP_PAGE_QUERY_RESULT;
-    '{\n  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, about, euNotice, emptyText,\n    currentSection, hostingSection, sendingSection\n  },\n  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ERASMUS_PAGE_QUERY_RESULT;
-    '{\n  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, retreatSection, campSection, emptyText\n  },\n  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ \n  _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ADULTS_PAGE_QUERY_RESULT;
-    '{\n  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, storySection, story, storyImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    milestones[]{ _key, year, text },\n    teamSection\n  },\n  "team": *[_type == "teamMember" && active != false] | order(order asc, name asc){\n    _id, name, nickname, role, quote, sections,\n    photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n  }\n}': ABOUT_PAGE_QUERY_RESULT;
+    '{\n  "page": *[_type == "campPage" && _id == "campPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription,\n    currentSection, infoSection, packingSection, pastSection, teamSection,\n    infoBlocks[]{ _key, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    packingList[]{ _key, title, items },\n    packingNote\n  },\n  "current": *[_type == "campSeason"] | order(year desc)[0]{\n    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,\n    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    documents[]{ \n  _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n },\n    "team": team[]->[active != false]{ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n }\n  },\n  "campTeam": *[_type == "teamMember" && active != false && "camp" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "past": *[_type == "campSeason"] | order(year desc)[1...100]{\n    _id, year, theme, status, summary,\n    coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n  },\n  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle\n}': CAMP_PAGE_QUERY_RESULT;
+    '{\n  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, about, euNotice, emptyText,\n    currentSection, hostingSection, sendingSection, teamSection\n  },\n  "team": *[_type == "teamMember" && active != false && "erasmus" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ERASMUS_PAGE_QUERY_RESULT;
+    '{\n  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, retreatSection, campSection, teamSection, emptyText\n  },\n  "team": *[_type == "teamMember" && active != false && "adults" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ \n  _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ADULTS_PAGE_QUERY_RESULT;
+    '{\n  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, storySection, story, storyImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    milestones[]{ _key, year, text },\n    teamSection\n  },\n  "team": *[_type == "teamMember" && active != false && "core" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n }\n}': ABOUT_PAGE_QUERY_RESULT;
     '{\n  "page": *[_type == "contactPage" && _id == "contactPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, formSection, formSuccess, mapSection, location, directions\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    contact, organization,\n    socialLinks[]{ _key, platform, url }\n  }\n}': CONTACT_PAGE_QUERY_RESULT;
   }
 }

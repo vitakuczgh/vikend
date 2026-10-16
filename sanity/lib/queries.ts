@@ -11,6 +11,11 @@ const imageFields = /* groq */ `
 
 const linkFields = /* groq */ `label, href`
 
+const teamFields = /* groq */ `
+  _id, name, nickname, role, quote,
+  photo{ ${imageFields} }
+`
+
 export const SETTINGS_QUERY = defineQuery(`
   *[_type == "siteSettings" && _id == "siteSettings"][0]{
     title,
@@ -88,7 +93,7 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
   "page": *[_type == "campPage" && _id == "campPage"][0]{
     hero{ eyebrow, title, text, image{ ${imageFields} } },
     seoDescription,
-    currentSection, infoSection, packingSection, pastSection,
+    currentSection, infoSection, packingSection, pastSection, teamSection,
     infoBlocks[]{ _key, title, text, image{ ${imageFields} } },
     packingList[]{ _key, title, items },
     packingNote
@@ -98,8 +103,10 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
     pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },
     coverImage{ ${imageFields} },
     documents[]{ ${fileFields} },
-    gallery[]{ ${galleryFields} }
+    gallery[]{ ${galleryFields} },
+    "team": team[]->[active != false]{ ${teamFields} }
   },
+  "campTeam": *[_type == "teamMember" && active != false && "camp" in sections] | order(order asc, name asc){ ${teamFields} },
   "past": *[_type == "campSeason"] | order(year desc)[1...100]{
     _id, year, theme, status, summary,
     coverImage{ ${imageFields} },
@@ -112,6 +119,7 @@ const erasmusFields = /* groq */ `
   _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,
   "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,
   partners[]{ _key, name, country, url },
+  "teamNames": team[]->name,
   coverImage{ ${imageFields} },
   gallery[]{ ${galleryFields} }
 `
@@ -120,8 +128,9 @@ export const ERASMUS_PAGE_QUERY = defineQuery(`{
   "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{
     hero{ eyebrow, title, text, image{ ${imageFields} } },
     seoDescription, about, euNotice, emptyText,
-    currentSection, hostingSection, sendingSection
+    currentSection, hostingSection, sendingSection, teamSection
   },
+  "team": *[_type == "teamMember" && active != false && "erasmus" in sections] | order(order asc, name asc){ ${teamFields} },
   "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){ ${erasmusFields} },
   "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){ ${erasmusFields} },
   "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){ ${erasmusFields} }
@@ -129,6 +138,7 @@ export const ERASMUS_PAGE_QUERY = defineQuery(`{
 
 const adultEventFields = /* groq */ `
   _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,
+  "teamNames": team[]->name,
   coverImage{ ${imageFields} },
   gallery[]{ ${galleryFields} }
 `
@@ -136,8 +146,9 @@ const adultEventFields = /* groq */ `
 export const ADULTS_PAGE_QUERY = defineQuery(`{
   "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{
     hero{ eyebrow, title, text, image{ ${imageFields} } },
-    seoDescription, retreatSection, campSection, emptyText
+    seoDescription, retreatSection, campSection, teamSection, emptyText
   },
+  "team": *[_type == "teamMember" && active != false && "adults" in sections] | order(order asc, name asc){ ${teamFields} },
   "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ ${adultEventFields} }
 }`)
 
@@ -148,10 +159,7 @@ export const ABOUT_PAGE_QUERY = defineQuery(`{
     milestones[]{ _key, year, text },
     teamSection
   },
-  "team": *[_type == "teamMember" && active != false] | order(order asc, name asc){
-    _id, name, nickname, role, quote, sections,
-    photo{ ${imageFields} }
-  }
+  "team": *[_type == "teamMember" && active != false && "core" in sections] | order(order asc, name asc){ ${teamFields} }
 }`)
 
 export const CONTACT_PAGE_QUERY = defineQuery(`{

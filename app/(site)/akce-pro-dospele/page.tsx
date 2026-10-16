@@ -6,6 +6,7 @@ import { RichText } from '@/components/RichText'
 import { Section } from '@/components/Section'
 import { SectionNav } from '@/components/SectionNav'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
+import { TeamGrid } from '@/components/TeamGrid'
 import { formatDateRange, formatPrice } from '@/lib/format'
 import { toGalleryItems } from '@/lib/gallery'
 import { cachedSanity } from '@/sanity/lib/live'
@@ -13,7 +14,7 @@ import { ADULTS_PAGE_QUERY } from '@/sanity/lib/queries'
 import type { ADULTS_PAGE_QUERY_RESULT } from '@/sanity/types'
 import { eventStatuses, labelFor } from '@/sanity/schemaTypes/constants'
 
-const ids = { retreat: 'novorocni-retreaty', camp: 'tabory-pro-dospele' }
+const ids = { retreat: 'novorocni-retreaty', camp: 'tabory-pro-dospele', team: 'organizatori' }
 
 type AdultEvent = ADULTS_PAGE_QUERY_RESULT['events'][number]
 
@@ -65,6 +66,11 @@ function KindSection({
             >
               <RichText value={event.description} className="text-ink-soft" />
               {event.priceNote && <p className="text-sm text-ink-soft">{event.priceNote}</p>}
+              {!!event.teamNames?.length && (
+                <p className="text-sm text-ink-soft">
+                  <span className="font-semibold text-olive-800">Organizují:</span> {event.teamNames.filter(Boolean).join(', ')}
+                </p>
+              )}
               {event.status === 'open' && (
                 <SmartLink href="/kontakt?tema=dospeli#napiste-nam" className={`${buttonStyles.primary} mt-auto self-start`}>
                   Mám zájem
@@ -104,6 +110,7 @@ export default async function AdultsPage() {
   const nav = [
     page.retreatSection?.title && { id: ids.retreat, label: page.retreatSection.title },
     page.campSection?.title && { id: ids.camp, label: page.campSection.title },
+    data.team.length && page.teamSection?.title && { id: ids.team, label: page.teamSection.title },
   ].filter(Boolean) as { id: string; label: string }[]
 
   return (
@@ -126,6 +133,11 @@ export default async function AdultsPage() {
           emptyText={page.emptyText}
           className="bg-sand-100"
         />
+      )}
+      {!!data.team.length && page.teamSection?.title && (
+        <Section id={ids.team} intro={page.teamSection}>
+          <TeamGrid members={data.team} onDark />
+        </Section>
       )}
     </>
   )

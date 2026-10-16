@@ -2,6 +2,7 @@ import { UserIcon } from '@sanity/icons'
 import { defineField, defineType } from 'sanity'
 
 export const teamSections = [
+  { title: 'Jádro spolku (stránka O nás)', value: 'core' },
   { title: 'Letní tábor', value: 'camp' },
   { title: 'Erasmus+', value: 'erasmus' },
   { title: 'Akce pro dospělé', value: 'adults' },
@@ -24,6 +25,7 @@ export const teamMember = defineType({
     defineField({
       name: 'sections',
       title: 'Kde působí',
+      description: 'Podle toho se člen ukáže na stránce O nás (jádro spolku), Letní tábor, Erasmus+ nebo Akce pro dospělé. Může být ve více částech.',
       type: 'array',
       of: [{ type: 'string' }],
       initialValue: ['camp'],

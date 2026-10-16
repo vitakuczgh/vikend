@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
 
-import { Swirl } from '@/components/Doodles'
 import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
 import { RichText } from '@/components/RichText'
 import { SanityImage } from '@/components/SanityImage'
 import { Section } from '@/components/Section'
 import { SectionNav } from '@/components/SectionNav'
-import { TiltCard } from '@/components/TiltCard'
+import { TeamGrid } from '@/components/TeamGrid'
 import { cachedSanity } from '@/sanity/lib/live'
 import { ABOUT_PAGE_QUERY } from '@/sanity/lib/queries'
 
@@ -21,14 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const { data } = await getData()
   return { title: data.page?.hero?.title ?? 'O nás', description: data.page?.seoDescription ?? undefined }
 }
-
-const initials = (name: string | null) =>
-  (name ?? '')
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
 
 export default async function AboutPage() {
   const { data } = await getData()
@@ -79,44 +70,7 @@ export default async function AboutPage() {
 
       {!!team.length && (
         <Section id={ids.team} intro={page.teamSection} className="relative bg-sand-100">
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {team.map((member, index) => (
-              <Reveal key={member._id} as="li" delay={(index % 4) * 80}>
-                <TiltCard max={4} className="h-full">
-                  <article className="flex h-full flex-col rounded-[2rem] bg-sand-50 p-6">
-                    <div className="flex items-center gap-4">
-                      {member.photo?.asset ? (
-                        <SanityImage
-                          image={member.photo}
-                          width={240}
-                          aspect={1}
-                          sizes="96px"
-                          className="size-20 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden
-                          className="grid size-20 shrink-0 place-items-center rounded-full bg-olive-600 font-display text-2xl text-sand-50"
-                        >
-                          {initials(member.name)}
-                        </span>
-                      )}
-                      <div>
-                        <h3 className="text-xl leading-tight font-medium text-olive-900">{member.name}</h3>
-                        {member.nickname && <p className="font-display text-ochre-600 italic">{member.nickname}</p>}
-                        {member.role && <p className="mt-1 text-sm text-ink-soft">{member.role}</p>}
-                      </div>
-                    </div>
-                    {member.quote && (
-                      <blockquote className="relative mt-5 border-t border-sand-200 pt-5 leading-relaxed text-ink-soft">
-                        <Swirl className="absolute -top-3 right-0 size-6 bg-sand-50 text-ochre-500" />„{member.quote}“
-                      </blockquote>
-                    )}
-                  </article>
-                </TiltCard>
-              </Reveal>
-            ))}
-          </ul>
+          <TeamGrid members={team} onDark />
         </Section>
       )}
     </>

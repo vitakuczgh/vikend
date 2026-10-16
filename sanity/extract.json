@@ -1064,6 +1064,36 @@
     }
   },
   {
+    "type": "type",
+    "name": "teamMember.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "teamMember"
+    }
+  },
+  {
     "name": "adultEvent",
     "type": "document",
     "attributes": {
@@ -1228,6 +1258,28 @@
         "value": {
           "type": "inline",
           "name": "imageWithAlt"
+        },
+        "optional": true
+      },
+      "team": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "teamMember.reference"
+            }
+          }
         },
         "optional": true
       },
@@ -1770,6 +1822,28 @@
         "value": {
           "type": "inline",
           "name": "localeText"
+        },
+        "optional": true
+      },
+      "team": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "teamMember.reference"
+            }
+          }
         },
         "optional": true
       },
@@ -2488,6 +2562,28 @@
         },
         "optional": true
       },
+      "team": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "teamMember.reference"
+            }
+          }
+        },
+        "optional": true
+      },
       "gallery": {
         "type": "objectAttribute",
         "value": {
@@ -3021,6 +3117,14 @@
         },
         "optional": true
       },
+      "teamSection": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "sectionIntro"
+        },
+        "optional": true
+      },
       "emptyText": {
         "type": "objectAttribute",
         "value": {
@@ -3125,6 +3229,14 @@
           "name": "sectionIntro"
         },
         "optional": true
+      },
+      "teamSection": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "sectionIntro"
+        },
+        "optional": true
       }
     }
   },
@@ -3203,6 +3315,14 @@
         "optional": true
       },
       "pastSection": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "sectionIntro"
+        },
+        "optional": true
+      },
+      "teamSection": {
         "type": "objectAttribute",
         "value": {
           "type": "inline",
