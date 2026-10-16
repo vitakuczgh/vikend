@@ -75,3 +75,35 @@ export const CAMP_REGISTRATION_PAGE_QUERY = defineQuery(`{
     "contactPhone": contact.phone
   }
 }`)
+
+const galleryFields = /* groq */ `
+  _key, asset, hotspot, crop, alt, caption
+`
+
+const fileFields = /* groq */ `
+  _key, title, "url": file.asset->url, "size": file.asset->size, "extension": file.asset->extension
+`
+
+export const CAMP_PAGE_QUERY = defineQuery(`{
+  "page": *[_type == "campPage" && _id == "campPage"][0]{
+    hero{ eyebrow, title, text, image{ ${imageFields} } },
+    seoDescription,
+    currentSection, infoSection, packingSection, pastSection,
+    infoBlocks[]{ _key, title, text, image{ ${imageFields} } },
+    packingList[]{ _key, title, items },
+    packingNote
+  },
+  "current": *[_type == "campSeason"] | order(year desc)[0]{
+    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,
+    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },
+    coverImage{ ${imageFields} },
+    documents[]{ ${fileFields} },
+    gallery[]{ ${galleryFields} }
+  },
+  "past": *[_type == "campSeason"] | order(year desc)[1...100]{
+    _id, year, theme, status, summary,
+    coverImage{ ${imageFields} },
+    gallery[]{ ${galleryFields} }
+  },
+  "closedTitle": *[_type == "siteSettings" && _id == "siteSettings"][0].registrationForm.closedTitle
+}`)

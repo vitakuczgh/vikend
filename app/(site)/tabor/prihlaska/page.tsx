@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { Squiggle } from '@/components/Doodles'
 import { DoodleField } from '@/components/Sketches'
-import { formatDate, formatDateRange, formatPrice } from '@/lib/format'
+import { seasonFacts } from '@/lib/season'
 import { cachedSanity } from '@/sanity/lib/live'
 import { CAMP_REGISTRATION_PAGE_QUERY } from '@/sanity/lib/queries'
 
@@ -50,22 +50,7 @@ export default async function CampRegistrationPage() {
   }
 
   const pricing = season.pricing
-  const facts = [
-    { label: 'Termín', value: formatDateRange(season.startDate, season.endDate) },
-    { label: 'Místo', value: season.place },
-    {
-      label: 'Věk',
-      value: season.ageRange?.from && season.ageRange?.to ? `${season.ageRange.from}–${season.ageRange.to} let` : null,
-    },
-    {
-      label: 'Cena',
-      value: pricing?.earlyPrice && pricing.earlyPriceUntil
-        ? `${formatPrice(pricing.earlyPrice)} do ${formatDate(pricing.earlyPriceUntil)}, poté ${formatPrice(pricing.price ?? 0)}`
-        : pricing?.price
-          ? formatPrice(pricing.price)
-          : null,
-    },
-  ].filter((fact) => fact.value)
+  const facts = seasonFacts(season)
 
   return (
     <>
