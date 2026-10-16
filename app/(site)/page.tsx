@@ -79,7 +79,7 @@ export default async function HomePage() {
                     sizes="(min-width: 1024px) 45vw, 90vw"
                     className={
                       hero.image?.asset
-                        ? 'aspect-[4/5] w-full rounded-[2rem] object-cover'
+                        ? 'aspect-[4/3] w-full rounded-[2rem] object-cover shadow-xl shadow-olive-900/15'
                         : 'w-full rounded-full shadow-xl shadow-olive-900/15'
                     }
                     preload
@@ -168,7 +168,7 @@ export default async function HomePage() {
             )}
             {pillars.text && <p className="mt-4 text-lg leading-relaxed text-ink-soft">{pillars.text}</p>}
           </Reveal>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {pillars.cards.map((card, index) => {
               const styles = tone(card.tone)
               return (
