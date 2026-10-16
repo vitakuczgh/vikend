@@ -23,6 +23,8 @@ export type Payment = {
   paidAt?: string;
   variableSymbol?: string;
   note?: string;
+  reminderCount?: number;
+  lastReminderAt?: string;
 };
 
 export type LocaleBlockContent = {
@@ -487,6 +489,10 @@ export type SiteSettings = {
       _key: string;
     } & Link
   >;
+  paymentReminder?: {
+    subject?: string;
+    body?: string;
+  };
 };
 
 export type SanityImagePaletteSwatch = {

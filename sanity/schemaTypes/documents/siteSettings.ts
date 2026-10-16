@@ -11,6 +11,7 @@ export const siteSettings = defineType({
     { name: 'navigation', title: 'Menu' },
     { name: 'contact', title: 'Kontakt' },
     { name: 'footer', title: 'Patička' },
+    { name: 'registrations', title: 'Přihlášky' },
   ],
   fields: [
     defineField({
@@ -147,6 +148,31 @@ export const siteSettings = defineType({
       type: 'array',
       group: 'footer',
       of: [defineArrayMember({ type: 'link' })],
+    }),
+
+    defineField({
+      name: 'paymentReminder',
+      title: 'Připomínka platby (e-mail)',
+      description:
+        'Text e-mailu, který se otevře tlačítkem „Připomenout“ v přehledu přihlášek. Zástupné značky se doplní automaticky: {jmeno} – jméno přihlášeného, {akce} – tábor/akce, {castka} – zbývá zaplatit, {ucet} – číslo účtu, {vs} – variabilní symbol, {podpis} – kontaktní osoba.',
+      type: 'object',
+      group: 'registrations',
+      fields: [
+        defineField({
+          name: 'subject',
+          title: 'Předmět',
+          type: 'string',
+          initialValue: 'Připomínka platby – {akce}',
+        }),
+        defineField({
+          name: 'body',
+          title: 'Text',
+          type: 'text',
+          rows: 10,
+          initialValue:
+            'Dobrý den,\n\npřipomínáme platbu za přihlášku {jmeno} – {akce}.\n\nČástka k úhradě: {castka} Kč\nČíslo účtu: {ucet}\nVariabilní symbol: {vs}\n\nPokud jste již zaplatili, považujte prosím tento e-mail za bezpředmětný.\n\nDěkujeme a těšíme se!\n{podpis}',
+        }),
+      ],
     }),
   ],
   preview: {

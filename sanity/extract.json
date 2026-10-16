@@ -71,6 +71,20 @@
             "type": "string"
           },
           "optional": true
+        },
+        "reminderCount": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "number"
+          },
+          "optional": true
+        },
+        "lastReminderAt": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
         }
       }
     }
@@ -3104,6 +3118,29 @@
             "rest": {
               "type": "inline",
               "name": "link"
+            }
+          }
+        },
+        "optional": true
+      },
+      "paymentReminder": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "subject": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "body": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
             }
           }
         },

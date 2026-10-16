@@ -37,5 +37,13 @@ export const payment = defineType({
       validation: (rule) => rule.regex(/^\d{1,10}$/, { name: 'číslice' }).error('Jen číslice, nejvýš 10'),
     }),
     defineField({ name: 'note', title: 'Poznámka k platbě', type: 'text', rows: 2 }),
+    defineField({
+      name: 'reminderCount',
+      title: 'Počet odeslaných připomínek',
+      type: 'number',
+      readOnly: true,
+      initialValue: 0,
+    }),
+    defineField({ name: 'lastReminderAt', title: 'Poslední připomínka', type: 'datetime', readOnly: true }),
   ],
 })

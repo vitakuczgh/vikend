@@ -12,6 +12,7 @@ import {structureTool} from 'sanity/structure'
 import {apiVersion, dataset, projectId} from './sanity/env'
 import {schema, singletonTypes} from './sanity/schemaTypes'
 import {structure} from './sanity/structure'
+import {registrationsTool} from './sanity/tools/registrations'
 
 // Singletony se nedají duplikovat, mazat ani vytvářet znovu
 const singletonActions = new Set(['publish', 'discardChanges', 'restore'])
@@ -62,4 +63,9 @@ export default defineConfig({
     // https://www.sanity.io/docs/the-vision-plugin
     visionTool({defaultApiVersion: apiVersion}),
   ],
+  // „Přihlášky“ hned vedle „Obsah“, Vision (GROQ dotazy) až za nimi
+  tools: (prev) => {
+    const [content, ...rest] = prev
+    return [content, registrationsTool, ...rest]
+  },
 })

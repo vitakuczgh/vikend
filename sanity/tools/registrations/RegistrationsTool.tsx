@@ -1,0 +1,513 @@
+import { CheckmarkIcon, ClipboardIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
+import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Flex,
+  Grid,
+  Heading,
+  Select,
+  Spinner,
+  Stack,
+  Text,
+  TextInput,
+  Tooltip,
+  useToast,
+} from '@sanity/ui'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useClient } from 'sanity'
+import { IntentLink } from 'sanity/router'
+
+import { apiVersion } from '../../env'
+import { labelFor, paymentStatuses, registrationStatuses } from '../../schemaTypes/constants'
+
+// ---------- Data ----------
+
+type Source = {
+  _id: string
+  _type: 'campSeason' | 'adultEvent'
+  label: string
+  price: number | null
+  capacity: number | null
+}
+
+type Registration = {
+  _id: string
+  _originalId?: string
+  _type: string
+  status: string | null
+  name: string
+  contactName: string | null
+  email: string | null
+  phone: string | null
+  submittedAt: string | null
+  payment: {
+    status?: string
+    amountDue?: number
+    amountPaid?: number
+    paidAt?: string
+    variableSymbol?: string
+    reminderCount?: number
+    lastReminderAt?: string
+  } | null
+}
+
+type Settings = {
+  subject: string | null
+  body: string | null
+  bankAccount: string | null
+  signature: string | null
+}
+
+const SOURCES_QUERY = `*[_type in ["campSeason", "adultEvent"]]{
+  _id, _type,
+  "label": select(
+    _type == "campSeason" => "Tábor " + string(year) + select(defined(theme) => " – " + theme, ""),
+    title + select(defined(startDate) => " (" + startDate + ")", "")
+  ),
+  "sort": coalesce(string(year) + "-12-31", startDate, "0"),
+  "price": coalesce(pricing.price, price),
+  capacity
+} | order(sort desc)`
+
+const REGISTRATIONS_QUERY = `*[
+  (_type == "campRegistration" && season._ref == $sourceId) ||
+  (_type == "adultRegistration" && event._ref == $sourceId)
+]{
+  _id, _originalId, _type, status, email, phone, submittedAt, payment,
+  "name": coalesce(firstName, "") + " " + coalesce(lastName, ""),
+  "contactName": select(
+    _type == "campRegistration" => coalesce(guardianFirstName, "") + " " + coalesce(guardianLastName, ""),
+    null
+  )
+} | order(lower(name) asc)`
+
+const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
+  "subject": paymentReminder.subject,
+  "body": paymentReminder.body,
+  "bankAccount": organization.bankAccount,
+  "signature": contact.person
+}`
+
+// ---------- Výpočty ----------
+
+const czk = (value: number) => `${value.toLocaleString('cs-CZ')} Kč`
+
+function amounts(registration: Registration, fallbackPrice: number | null) {
+  const due = registration.payment?.amountDue ?? fallbackPrice ?? 0
+  const paid = registration.payment?.amountPaid ?? (registration.payment?.status === 'paid' ? due : 0)
+  return { due, paid, remaining: Math.max(due - paid, 0) }
+}
+
+const isCancelled = (registration: Registration) => registration.status === 'cancelled'
+const isPaid = (registration: Registration) => registration.payment?.status === 'paid'
+const isRefunded = (registration: Registration) => registration.payment?.status === 'refunded'
+
+const paymentTone = {
+  paid: 'positive',
+  partial: 'caution',
+  unpaid: 'critical',
+  refunded: 'default',
+} as const
+
+function fillTemplate(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match)
+}
+
+// ---------- Komponenta ----------
+
+type Filter = 'all' | 'unpaid' | 'paid' | 'cancelled'
+
+export function RegistrationsTool() {
+  const baseClient = useClient({ apiVersion })
+  const client = useMemo(() => baseClient.withConfig({ perspective: 'drafts' }), [baseClient])
+  const toast = useToast()
+
+  const [sources, setSources] = useState<Source[] | null>(null)
+  const [sourceId, setSourceId] = useState<string>('')
+  const [registrations, setRegistrations] = useState<Registration[] | null>(null)
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [filter, setFilter] = useState<Filter>('all')
+  const [search, setSearch] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const source = sources?.find((item) => item._id === sourceId) ?? null
+
+  // Seznam ročníků a akcí + nastavení připomínky
+  useEffect(() => {
+    client.fetch<Source[]>(SOURCES_QUERY).then((list) => {
+      setSources(list)
+      setSourceId((current) => current || list[0]?._id || '')
+    })
+    client.fetch<Settings>(SETTINGS_QUERY).then(setSettings)
+  }, [client])
+
+  // Přihlášky vybrané akce, obnovují se živě při každé změně
+  const load = useCallback(() => {
+    if (!sourceId) return
+    client.fetch<Registration[]>(REGISTRATIONS_QUERY, { sourceId }).then(setRegistrations)
+  }, [client, sourceId])
+
+  useEffect(() => {
+    if (!sourceId) return
+    load()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const subscription = client
+      .listen(REGISTRATIONS_QUERY, { sourceId }, { visibility: 'query', includeResult: false })
+      .subscribe(() => {
+        clearTimeout(timer)
+        timer = setTimeout(load, 400)
+      })
+    return () => {
+      clearTimeout(timer)
+      subscription.unsubscribe()
+    }
+  }, [client, sourceId, load])
+
+  const active = useMemo(() => (registrations ?? []).filter((item) => !isCancelled(item)), [registrations])
+
+  const stats = useMemo(() => {
+    let expected = 0
+    let received = 0
+    for (const item of active) {
+      if (isRefunded(item)) continue
+      const { due, paid } = amounts(item, source?.price ?? null)
+      expected += due
+      received += paid
+    }
+    return {
+      total: active.length,
+      paid: active.filter(isPaid).length,
+      unpaid: active.filter((item) => !isPaid(item) && !isRefunded(item)).length,
+      cancelled: (registrations ?? []).length - active.length,
+      expected,
+      received,
+    }
+  }, [active, registrations, source])
+
+  const visible = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    return (registrations ?? []).filter((item) => {
+      if (filter === 'unpaid' && (isCancelled(item) || isPaid(item) || isRefunded(item))) return false
+      if (filter === 'paid' && (isCancelled(item) || !isPaid(item))) return false
+      if (filter === 'cancelled' && !isCancelled(item)) return false
+      if (filter === 'all' && isCancelled(item)) return false
+      if (!query) return true
+      return [item.name, item.contactName, item.email, item.phone, item.payment?.variableSymbol]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(query))
+    })
+  }, [registrations, filter, search])
+
+  const idOf = (item: Registration) => item._originalId ?? item._id
+
+  async function markPaid(item: Registration) {
+    const { due } = amounts(item, source?.price ?? null)
+    setBusy(item._id)
+    try {
+      await client
+        .patch(idOf(item))
+        .setIfMissing({ payment: { _type: 'payment' } })
+        .set({
+          'payment.status': 'paid',
+          'payment.amountDue': due,
+          'payment.amountPaid': due,
+          'payment.paidAt': new Date().toISOString().slice(0, 10),
+        })
+        .commit()
+      toast.push({ status: 'success', title: `${item.name.trim()} – zaplaceno` })
+    } catch (error) {
+      toast.push({ status: 'error', title: 'Nepodařilo se uložit', description: String(error) })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function remind(item: Registration) {
+    if (!item.email) return
+    const { remaining } = amounts(item, source?.price ?? null)
+    const values = {
+      jmeno: item.name.trim(),
+      akce: source?.label ?? '',
+      castka: remaining.toLocaleString('cs-CZ'),
+      ucet: settings?.bankAccount ?? '',
+      vs: item.payment?.variableSymbol ?? '',
+      podpis: settings?.signature ?? '',
+    }
+    const subject = fillTemplate(settings?.subject ?? 'Připomínka platby – {akce}', values)
+    const body = fillTemplate(settings?.body ?? '', values)
+
+    // Otevře e-mailového klienta s předvyplněnou zprávou
+    window.open(
+      `mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      '_self',
+    )
+
+    await client
+      .patch(idOf(item))
+      .setIfMissing({ payment: { _type: 'payment', status: 'unpaid' } })
+      .setIfMissing({ 'payment.reminderCount': 0 })
+      .inc({ 'payment.reminderCount': 1 })
+      .set({ 'payment.lastReminderAt': new Date().toISOString() })
+      .commit()
+      .catch(() => undefined)
+  }
+
+  async function copyUnpaidEmails() {
+    const emails = [
+      ...new Set(
+        active.filter((item) => !isPaid(item) && !isRefunded(item)).map((item) => item.email).filter(Boolean),
+      ),
+    ]
+    await navigator.clipboard.writeText(emails.join(', '))
+    toast.push({ status: 'success', title: `Zkopírováno ${emails.length} e-mailů` })
+  }
+
+  if (!sources) {
+    return (
+      <Flex align="center" justify="center" height="fill" padding={6}>
+        <Spinner muted />
+      </Flex>
+    )
+  }
+
+  return (
+    <Box padding={[3, 4, 5]} style={{ overflowY: 'auto', height: '100%' }}>
+      <Container width={5}>
+        <Stack space={5}>
+          <Flex gap={3} wrap="wrap" align="flex-end" justify="space-between">
+            <Stack space={3}>
+              <Heading as="h1" size={2}>
+                Přehled přihlášek
+              </Heading>
+              <Text muted size={1}>
+                Stav plateb se ukládá přímo do přihlášek. Seznam se obnovuje sám.
+              </Text>
+            </Stack>
+            <Box style={{ minWidth: 280 }}>
+              <Select
+                value={sourceId}
+                onChange={(event) => {
+                  setRegistrations(null)
+                  setSourceId(event.currentTarget.value)
+                }}
+              >
+                {sources.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item._type === 'adultEvent' ? 'Dospělí: ' : ''}
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </Box>
+          </Flex>
+
+          <Grid columns={[2, 2, 4]} gap={3}>
+            <Stat
+              label="Přihlášky"
+              value={source?.capacity ? `${stats.total} / ${source.capacity}` : String(stats.total)}
+              note={stats.cancelled ? `+ ${stats.cancelled} zrušených` : undefined}
+            />
+            <Stat label="Zaplaceno" value={`${stats.paid}`} tone="positive" />
+            <Stat label="Nezaplaceno" value={`${stats.unpaid}`} tone={stats.unpaid ? 'critical' : 'default'} />
+            <Stat
+              label="Vybráno"
+              value={czk(stats.received)}
+              note={stats.expected ? `z ${czk(stats.expected)}` : undefined}
+            />
+          </Grid>
+
+          <Flex gap={2} wrap="wrap" align="center">
+            {(
+              [
+                ['all', 'Aktivní'],
+                ['unpaid', `Nezaplacené (${stats.unpaid})`],
+                ['paid', `Zaplacené (${stats.paid})`],
+                ['cancelled', 'Zrušené'],
+              ] as [Filter, string][]
+            ).map(([value, title]) => (
+              <Button
+                key={value}
+                mode={filter === value ? 'default' : 'ghost'}
+                tone={filter === value ? 'primary' : 'default'}
+                text={title}
+                onClick={() => setFilter(value)}
+              />
+            ))}
+            <Box flex={1} style={{ minWidth: 200 }}>
+              <TextInput
+                icon={SearchIcon}
+                placeholder="Hledat jméno, e-mail, telefon, VS…"
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+              />
+            </Box>
+            <Button
+              icon={ClipboardIcon}
+              mode="ghost"
+              text="E-maily nezaplacených"
+              disabled={!stats.unpaid}
+              onClick={copyUnpaidEmails}
+            />
+          </Flex>
+
+          <Card radius={3} border overflow="auto">
+            {!registrations ? (
+              <Flex justify="center" padding={5}>
+                <Spinner muted />
+              </Flex>
+            ) : visible.length === 0 ? (
+              <Box padding={5}>
+                <Text align="center" muted>
+                  {registrations.length ? 'Nic neodpovídá filtru.' : 'Zatím žádné přihlášky.'}
+                </Text>
+              </Box>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 860 }}>
+                <thead>
+                  <tr>
+                    {['Přihlášený', 'Kontakt', 'Částka', 'Platba', 'Připomínka', ''].map((title) => (
+                      <th key={title} style={cell(true)}>
+                        <Text size={1} weight="semibold" muted>
+                          {title}
+                        </Text>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((item) => {
+                    const { due, paid, remaining } = amounts(item, source?.price ?? null)
+                    const status = item.payment?.status ?? 'unpaid'
+                    return (
+                      <tr key={item._id}>
+                        <td style={cell()}>
+                          <Stack space={2}>
+                            <IntentLink intent="edit" params={{ id: item._id, type: item._type }} style={{ color: 'inherit' }}>
+                              <Text weight="semibold">{item.name.trim() || 'Bez jména'}</Text>
+                            </IntentLink>
+                            <Text size={1} muted>
+                              {labelFor(registrationStatuses, item.status ?? 'new')}
+                              {item.payment?.variableSymbol ? ` · VS ${item.payment.variableSymbol}` : ''}
+                            </Text>
+                          </Stack>
+                        </td>
+                        <td style={cell()}>
+                          <Stack space={2}>
+                            {item.contactName?.trim() && <Text size={1}>{item.contactName}</Text>}
+                            {item.email && (
+                              <Text size={1} muted>
+                                {item.email}
+                              </Text>
+                            )}
+                            {item.phone && (
+                              <Text size={1} muted>
+                                {item.phone}
+                              </Text>
+                            )}
+                          </Stack>
+                        </td>
+                        <td style={cell()}>
+                          <Stack space={2}>
+                            <Text size={1}>{due ? czk(due) : '–'}</Text>
+                            {paid > 0 && remaining > 0 && (
+                              <Text size={1} muted>
+                                zbývá {czk(remaining)}
+                              </Text>
+                            )}
+                          </Stack>
+                        </td>
+                        <td style={cell()}>
+                          <Stack space={2}>
+                            <Badge tone={paymentTone[status as keyof typeof paymentTone] ?? 'default'} padding={2}>
+                              {labelFor(paymentStatuses, status).replace(/^\S+\s/, '')}
+                            </Badge>
+                            {item.payment?.paidAt && (
+                              <Text size={0} muted>
+                                {new Date(item.payment.paidAt).toLocaleDateString('cs-CZ')}
+                              </Text>
+                            )}
+                          </Stack>
+                        </td>
+                        <td style={cell()}>
+                          <Text size={1} muted>
+                            {item.payment?.lastReminderAt
+                              ? `${new Date(item.payment.lastReminderAt).toLocaleDateString('cs-CZ')} (${item.payment.reminderCount ?? 1}×)`
+                              : '–'}
+                          </Text>
+                        </td>
+                        <td style={{ ...cell(), textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          {!isPaid(item) && !isCancelled(item) && (
+                            <Flex gap={2} justify="flex-end">
+                              <Tooltip content={<Box padding={2}><Text size={1}>Otevře e-mail s připomínkou</Text></Box>} portal>
+                                <Button
+                                  icon={EnvelopeIcon}
+                                  mode="ghost"
+                                  text="Připomenout"
+                                  disabled={!item.email}
+                                  onClick={() => remind(item)}
+                                />
+                              </Tooltip>
+                              <Button
+                                icon={CheckmarkIcon}
+                                tone="positive"
+                                text="Zaplaceno"
+                                loading={busy === item._id}
+                                onClick={() => markPaid(item)}
+                              />
+                            </Flex>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+          </Card>
+        </Stack>
+      </Container>
+    </Box>
+  )
+}
+
+function cell(header = false): React.CSSProperties {
+  return {
+    padding: '12px 14px',
+    textAlign: 'left',
+    verticalAlign: header ? 'bottom' : 'top',
+    borderBottom: '1px solid var(--card-border-color)',
+  }
+}
+
+function Stat({
+  label,
+  value,
+  note,
+  tone = 'default',
+}: {
+  label: string
+  value: string
+  note?: string
+  tone?: 'default' | 'positive' | 'critical'
+}) {
+  return (
+    <Card padding={4} radius={3} border tone={tone}>
+      <Stack space={3}>
+        <Text size={1} muted>
+          {label}
+        </Text>
+        <Heading size={3} as="p">
+          {value}
+        </Heading>
+        {note && (
+          <Text size={1} muted>
+            {note}
+          </Text>
+        )}
+      </Stack>
+    </Card>
+  )
+}

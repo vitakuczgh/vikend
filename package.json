@@ -12,6 +12,7 @@
   "dependencies": {
     "@sanity/icons": "^3.8.0",
     "@sanity/image-url": "^2.1.1",
+    "@sanity/ui": "^3.5.5",
     "@sanity/vision": "^5.31.2",
     "next": "16.4.0",
     "next-sanity": "^13.3.4",
