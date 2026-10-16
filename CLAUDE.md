@@ -21,6 +21,7 @@ Web dětského tábora [název]. Next.js 16 (App Router, Turbopack, `cacheCompon
 - `sanity/structure.ts` – uspořádání levého menu ve Studiu (jednorázové dokumenty jako nastavení webu sem dávej jako singletony)
 - `sanity/lib/client.ts`, `live.ts`, `image.ts` – klient, `sanityFetch` / `<SanityLive />`, URL obrázků
 - `sanity/env.ts` – načítá `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`
+- Dataset `production` je **soukromý** (přihlášky s osobními údaji dětí). Web čte přes `SANITY_API_READ_TOKEN` (role Viewer) v `sanity/lib/client.ts`, který je jen pro server (`server-only`). Token nikdy neposílej do prohlížeče a nepoužívej `NEXT_PUBLIC_` prefix.
 
 ## Práce s obsahem
 
