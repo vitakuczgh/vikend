@@ -1,5 +1,7 @@
 # Web spolku Víkend z.s. (tábor a Erasmus+)
 
+Živý web: https://vikend-smoky.vercel.app (Studio na /studio).
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
