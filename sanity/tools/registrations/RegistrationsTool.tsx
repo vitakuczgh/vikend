@@ -1,4 +1,4 @@
-import { CheckmarkIcon, ClipboardIcon, CreditCardIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
+import { CheckmarkIcon, ClipboardIcon, CreditCardIcon, DocumentPdfIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
 import {
   Badge,
   Box,
@@ -257,6 +257,34 @@ export function RegistrationsTool() {
           .join(' · ') || undefined,
     })
     return 'ok' as const
+  }
+
+  /** Stáhne fakturu k přihlášce (vytváří ji web, číslo = variabilní symbol). */
+  async function downloadInvoice(item: Registration) {
+    setBusy(`invoice-${item._id}`)
+    try {
+      const token = baseClient.config().token
+      const response = await fetch('/api/admin/invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ id: idOf(item) }),
+      })
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string }
+        toast.push({ status: 'error', title: 'Fakturu se nepodařilo stáhnout', description: data.error })
+        return
+      }
+      const url = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `faktura-${item.payment?.variableSymbol ?? idOf(item)}.pdf`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch {
+      toast.push({ status: 'error', title: 'Fakturu se nepodařilo stáhnout' })
+    } finally {
+      setBusy(null)
+    }
   }
 
   async function remind(item: Registration) {
@@ -563,8 +591,19 @@ export function RegistrationsTool() {
                           </Text>
                         </td>
                         <td style={{ ...cell(), textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <Flex gap={2} justify="flex-end">
+                          {item._type === 'campRegistration' && !isCancelled(item) && item.status !== 'waitlist' && (
+                            <Button
+                              icon={DocumentPdfIcon}
+                              mode="ghost"
+                              text="Faktura"
+                              title="Stáhnout fakturu v PDF"
+                              loading={busy === `invoice-${item._id}`}
+                              onClick={() => downloadInvoice(item)}
+                            />
+                          )}
                           {!isPaid(item) && !isCancelled(item) && (
-                            <Flex gap={2} justify="flex-end">
+                            <>
                               <Tooltip
                                 content={
                                   <Box padding={2}>
@@ -589,8 +628,9 @@ export function RegistrationsTool() {
                                 loading={busy === item._id}
                                 onClick={() => markPaid(item)}
                               />
-                            </Flex>
+                            </>
                           )}
+                          </Flex>
                         </td>
                       </tr>
                     )

@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { after } from 'next/server'
 
 import { emailConfigured, sendRegistrationEmail } from '@/lib/email/registrationEmails'
+import { invoiceDates } from '@/lib/invoice/invoice'
 import { czechAccountToIban, qrSvg, spdPayload } from '@/lib/payments/qr'
 
 import { writeClient } from '@/sanity/lib/writeClient'
@@ -27,6 +28,7 @@ export type RegistrationState =
 const OPEN_SEASON_QUERY = `*[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{
   _id, year, capacity, pricing,
   "bankAccount": *[_id == "siteSettings"][0].organization.bankAccount,
+  "invoiceDueDays": *[_id == "siteSettings"][0].organization.invoiceDueDays,
   "taken": count(*[_type == "campRegistration" && season._ref == ^._id && status != "cancelled"])
 }`
 
@@ -34,6 +36,7 @@ type OpenSeason = {
   _id: string
   year: number
   bankAccount: string | null
+  invoiceDueDays: number | null
   capacity: number | null
   pricing: { price?: number; earlyPrice?: number; earlyPriceUntil?: string } | null
   taken: number
@@ -160,6 +163,8 @@ export async function submitCampRegistration(
         amountPaid: 0,
         variableSymbol,
         reminderCount: 0,
+        // Faktura (číslo = variabilní symbol) se vystavuje hned, náhradníkům až po posunutí
+        ...(!waitlist && amount ? invoiceDates(season.invoiceDueDays) : {}),
       },
       submittedAt: new Date().toISOString(),
     })

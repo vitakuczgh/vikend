@@ -5,6 +5,7 @@ import { Resend } from 'resend'
 import { urlFor } from '@/sanity/lib/image'
 import { writeClient } from '@/sanity/lib/writeClient'
 
+import { invoicePdfFor } from '../invoice/invoice'
 import { czechAccountToIban, qrPng, spdPayload } from '../payments/qr'
 import { renderEmail } from './template'
 
@@ -116,11 +117,27 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
     : null
   const qr = payload ? await qrPng(payload) : null
 
+  // K potvrzení a připomínce táborové přihlášky se přikládá faktura
+  const invoice =
+    showPayment && registration._type === 'campRegistration'
+      ? await invoicePdfFor(registrationId).catch((error) => {
+          console.error(`Fakturu k ${registrationId} se nepodařilo vytvořit`, error)
+          return null
+        })
+      : null
+
   const { html, text } = renderEmail({
     title: subject,
     body,
     payment: showPayment
-      ? { amount: remaining, account, iban: czechAccountToIban(account), variableSymbol: vs || null, qrCid: qr ? 'qr-platba' : null }
+      ? {
+          amount: remaining,
+          account,
+          iban: czechAccountToIban(account),
+          variableSymbol: vs || null,
+          qrCid: qr ? 'qr-platba' : null,
+          note: invoice ? 'Fakturu najdete v příloze.' : null,
+        }
       : null,
     logoUrl: settings?.logo?.asset ? urlFor(settings.logo as never).width(128).height(128).url() : null,
     footer: [
@@ -138,7 +155,10 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
       subject,
       html,
       text,
-      attachments: qr ? [{ filename: 'qr-platba.png', content: qr, contentId: 'qr-platba' }] : undefined,
+      attachments: (qr || invoice) ? [
+        ...(qr ? [{ filename: 'qr-platba.png', content: qr, contentId: 'qr-platba' }] : []),
+        ...(invoice ? [{ filename: invoice.fileName, content: Buffer.from(invoice.pdf), contentType: 'application/pdf' }] : []),
+      ] : undefined,
     },
     // Potvrzení se nikdy nepošle dvakrát; připomínky nejvýš jednou za minutu
     {

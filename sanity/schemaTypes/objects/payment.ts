@@ -47,5 +47,13 @@ export const payment = defineType({
     defineField({ name: 'lastReminderAt', title: 'Poslední připomínka', type: 'datetime', readOnly: true }),
     defineField({ name: 'confirmationSentAt', title: 'Potvrzení přihlášky odesláno', type: 'datetime', readOnly: true }),
     defineField({ name: 'receiptSentAt', title: 'Potvrzení platby odesláno', type: 'datetime', readOnly: true }),
+    defineField({
+      name: 'invoiceIssuedAt',
+      title: 'Faktura vystavena',
+      description: 'Číslo faktury je stejné jako variabilní symbol.',
+      type: 'date',
+      readOnly: true,
+    }),
+    defineField({ name: 'invoiceDueAt', title: 'Faktura splatná do', type: 'date', readOnly: true }),
   ],
 })

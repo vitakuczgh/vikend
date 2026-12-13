@@ -41,6 +41,8 @@ export type Payment = {
   lastReminderAt?: string;
   confirmationSentAt?: string;
   receiptSentAt?: string;
+  invoiceIssuedAt?: string;
+  invoiceDueAt?: string;
 };
 
 export type LocaleBlockContent = {
@@ -676,6 +678,9 @@ export type SiteSettings = {
     name?: string;
     ico?: string;
     bankAccount?: string;
+    address?: string;
+    registry?: string;
+    invoiceDueDays?: number;
   };
   socialLinks?: Array<{
     platform: "facebook" | "instagram" | "youtube";
@@ -898,6 +903,9 @@ export type SETTINGS_QUERY_RESULT = {
     name?: string;
     ico?: string;
     bankAccount?: string;
+    address?: string;
+    registry?: string;
+    invoiceDueDays?: number;
   } | null;
   socialLinks: Array<{
     _key: string;
@@ -1593,6 +1601,9 @@ export type CONTACT_PAGE_QUERY_RESULT = {
       name?: string;
       ico?: string;
       bankAccount?: string;
+      address?: string;
+      registry?: string;
+      invoiceDueDays?: number;
     } | null;
     socialLinks: Array<{
       _key: string;

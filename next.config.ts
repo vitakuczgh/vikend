@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // Fonty pro PDF faktury se čtou ze souboru, musí se přibalit k serverovým funkcím
+  outputFileTracingIncludes: {
+    "/tabor/prihlaska": ["./lib/invoice/fonts/**"],
+    "/api/admin/*": ["./lib/invoice/fonts/**"],
+    "/api/cron/*": ["./lib/invoice/fonts/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {

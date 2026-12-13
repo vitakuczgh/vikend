@@ -20,6 +20,8 @@ export type PaymentBox = {
   variableSymbol: string | null
   /** cid obrázku s QR kódem (inline příloha) */
   qrCid: string | null
+  /** Krátká poznámka pod platebními údaji (např. že je v příloze faktura) */
+  note?: string | null
 }
 
 export function renderEmail({
@@ -65,6 +67,7 @@ export function renderEmail({
               <p style="margin:0 0 12px;font-family:Georgia,serif;font-size:20px;color:${colors.ink}">${escape(value)}</p>`,
               )
               .join('')}
+            ${payment.note ? `<p style="margin:4px 0 0;font-size:14px;color:${colors.soft}">${escape(payment.note)}</p>` : ''}
           </td>
           ${
             payment.qrCid
@@ -108,7 +111,7 @@ export function renderEmail({
 
   const text = [
     body.trim(),
-    rows.length ? `\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}` : '',
+    rows.length ? `\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}${payment?.note ? `\n${payment.note}` : ''}` : '',
     `\n—\n${footer.join('\n')}`,
   ].join('\n')
 

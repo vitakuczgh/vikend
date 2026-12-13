@@ -87,6 +87,28 @@ export const siteSettings = defineType({
         defineField({ name: 'name', title: 'Název spolku', type: 'string' }),
         defineField({ name: 'ico', title: 'IČO', type: 'string' }),
         defineField({ name: 'bankAccount', title: 'Číslo účtu', type: 'string' }),
+        defineField({
+          name: 'address',
+          title: 'Sídlo',
+          description: 'Oficiální adresa sídla podle rejstříku. Tiskne se na faktury.',
+          type: 'text',
+          rows: 2,
+        }),
+        defineField({
+          name: 'registry',
+          title: 'Zápis v rejstříku',
+          description: 'Např. „Spolek zapsaný ve spolkovém rejstříku vedeném Krajským soudem v Hradci Králové, oddíl L, vložka 5953“. Tiskne se na faktury.',
+          type: 'text',
+          rows: 2,
+        }),
+        defineField({
+          name: 'invoiceDueDays',
+          title: 'Splatnost faktury (dní)',
+          description: 'Kolik dní od vystavení faktury má rodič na zaplacení. Storno podmínky uvádějí 5 dní.',
+          type: 'number',
+          initialValue: 5,
+          validation: (rule) => rule.min(1).max(60).integer(),
+        }),
       ],
     }),
     defineField({
