@@ -13,7 +13,7 @@ export function SiteFooter({ settings }: { settings: SETTINGS_QUERY_RESULT }) {
     <footer className="mt-auto">
       <Treeline seed={11} className="text-olive-800" />
       <div className="bg-olive-800 text-sand-100">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-4">
               {settings?.logo?.asset && (
@@ -42,15 +42,16 @@ export function SiteFooter({ settings }: { settings: SETTINGS_QUERY_RESULT }) {
           </div>
 
           {contact && (
-            <div>
+            <div className="md:col-span-2 lg:col-span-3">
               {settings?.footerContactHeading && (
                 <h2 className="font-display text-xl text-ochre-100">{settings.footerContactHeading}</h2>
               )}
-              <div className="mt-3 space-y-6">
+              <div className="mt-3 grid gap-8 sm:grid-cols-2">
                 {[contact, settings?.erasmusContact].map((item, index) =>
                   item && (item.person || item.phone || item.email) ? (
                     <ul key={index} className="space-y-1.5">
-                      {item.label && <li className="text-sm text-sand-200/80">{item.label}</li>}
+                      {item.label && <li className="font-display text-lg text-sand-50">{item.label}</li>}
+                      {item.role && <li className="text-sm text-sand-200/80">{item.role}</li>}
                       {item.person && <li className="font-semibold text-sand-50">{item.person}</li>}
                       {item.phone && (
                         <li>

@@ -671,6 +671,7 @@ export type SiteSettings = {
   headerCta?: Link;
   contact?: {
     label?: string;
+    role?: string;
     person?: string;
     email?: string;
     phone?: string;
@@ -678,6 +679,7 @@ export type SiteSettings = {
   };
   erasmusContact?: {
     label?: string;
+    role?: string;
     person?: string;
     email?: string;
     phone?: string;
@@ -902,6 +904,7 @@ export type SETTINGS_QUERY_RESULT = {
   } | null;
   contact: {
     label?: string;
+    role?: string;
     person?: string;
     email?: string;
     phone?: string;
@@ -909,6 +912,7 @@ export type SETTINGS_QUERY_RESULT = {
   } | null;
   erasmusContact: {
     label?: string;
+    role?: string;
     person?: string;
     email?: string;
     phone?: string;
@@ -1600,6 +1604,7 @@ export type CONTACT_PAGE_QUERY_RESULT = {
   settings: {
     contact: {
       label?: string;
+      role?: string;
       person?: string;
       email?: string;
       phone?: string;
@@ -1607,6 +1612,7 @@ export type CONTACT_PAGE_QUERY_RESULT = {
     } | null;
     erasmusContact: {
       label?: string;
+      role?: string;
       person?: string;
       email?: string;
       phone?: string;

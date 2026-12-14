@@ -155,20 +155,6 @@ export function RegistrationForm(props: Props) {
           </Field>
         </Section>
 
-        <Section title="Doplňující údaje">
-          <Checkbox name="insuranceConfirmation" defaultChecked={values.insuranceConfirmation === 'on'}>
-            Na konci tábora chci potvrzení o účasti pro zdravotní pojišťovnu
-          </Checkbox>
-          <Field label="Poznámka pro vedoucí" wide>
-            <textarea {...field('note')} rows={3} className={input} />
-          </Field>
-          {props.childQuestion && (
-            <Field label={props.childQuestion} hint="Odpovídá táborník 🙂" wide>
-              <textarea {...field('childAnswer')} rows={3} className={input} />
-            </Field>
-          )}
-        </Section>
-
         <Section title="Fakturační údaje">
           <p className="text-ink-soft sm:col-span-2">
             Na tyto údaje vystavíme fakturu. Pokud vám tábor proplácí zaměstnavatel, vyplňte údaje firmy včetně IČO.
@@ -191,6 +177,20 @@ export function RegistrationForm(props: Props) {
           <Field label="DIČ" hint="Jen u firmy, která je plátcem DPH." error={errors.billingDic}>
             <input {...field('billingDic')} placeholder="CZ12345678" className={input} />
           </Field>
+        </Section>
+
+        <Section title="Doplňující údaje">
+          <Checkbox name="insuranceConfirmation" defaultChecked={values.insuranceConfirmation === 'on'}>
+            Na konci tábora chci potvrzení o účasti pro zdravotní pojišťovnu
+          </Checkbox>
+          <Field label="Poznámka pro vedoucí" wide>
+            <textarea {...field('note')} rows={3} className={input} />
+          </Field>
+          {props.childQuestion && (
+            <Field label={props.childQuestion} hint="Odpovídá táborník 🙂" wide>
+              <textarea {...field('childAnswer')} rows={3} className={input} />
+            </Field>
+          )}
         </Section>
 
         <Section title="Souhlasy">

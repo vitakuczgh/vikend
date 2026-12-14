@@ -53,7 +53,8 @@ export default async function ContactPage() {
               item && (item.person || item.phone || item.email) ? (
                 <div key={index} className="flex flex-col rounded-[2rem] bg-sand-100 p-6 sm:p-8">
                   {item.label && <h2 className="font-display text-lg text-ochre-700 italic">{item.label}</h2>}
-                  {item.person && <p className="mt-1 font-display text-2xl text-olive-900">{item.person}</p>}
+                  {item.role && <p className="mt-3 text-sm font-semibold text-ink-soft">{item.role}</p>}
+                  {item.person && <p className="font-display text-2xl text-olive-900">{item.person}</p>}
                   <div className="mt-5 flex flex-col gap-3">
                     {item.phone && (
                       <a href={`tel:${item.phone.replace(/\s/g, '')}`} className="font-display text-2xl text-olive-900 hover:text-ochre-600">

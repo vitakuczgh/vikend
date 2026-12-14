@@ -68,7 +68,8 @@ export const siteSettings = defineType({
       group: 'contact',
       fields: [
         defineField({ name: 'label', title: 'Nadpis', description: 'Např. „Dětský tábor“.', type: 'string' }),
-        defineField({ name: 'person', title: 'Kontaktní osoba', type: 'string' }),
+        defineField({ name: 'role', title: 'Funkce', description: 'Zobrazí se nad jménem, např. „Hlavní vedoucí“.', type: 'string' }),
+        defineField({ name: 'person', title: 'Kontaktní osoba', description: 'Jen jméno, funkce se píše zvlášť.', type: 'string' }),
         defineField({ name: 'email', title: 'E-mail', type: 'string', validation: (rule) => rule.email() }),
         defineField({ name: 'phone', title: 'Telefon', type: 'string' }),
         defineField({ name: 'address', title: 'Adresa', type: 'text', rows: 3 }),
@@ -81,7 +82,8 @@ export const siteSettings = defineType({
       group: 'contact',
       fields: [
         defineField({ name: 'label', title: 'Nadpis', description: 'Např. „Erasmus+“.', type: 'string' }),
-        defineField({ name: 'person', title: 'Kontaktní osoba', type: 'string' }),
+        defineField({ name: 'role', title: 'Funkce', description: 'Zobrazí se nad jménem, např. „Hlavní vedoucí“.', type: 'string' }),
+        defineField({ name: 'person', title: 'Kontaktní osoba', description: 'Jen jméno, funkce se píše zvlášť.', type: 'string' }),
         defineField({ name: 'email', title: 'E-mail', type: 'string', validation: (rule) => rule.email() }),
         defineField({ name: 'phone', title: 'Telefon', type: 'string' }),
       ],

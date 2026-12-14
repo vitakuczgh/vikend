@@ -1,4 +1,4 @@
-import { CheckmarkIcon, ClipboardIcon, CreditCardIcon, DocumentPdfIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
+import { CheckmarkIcon, ClipboardIcon, CreditCardIcon, DocumentPdfIcon, DocumentSheetIcon, EnvelopeIcon, SearchIcon } from '@sanity/icons'
 import {
   Badge,
   Box,
@@ -22,7 +22,7 @@ import { useClient } from 'sanity'
 import { IntentLink } from 'sanity/router'
 
 import { apiVersion } from '../../env'
-import { labelFor, paymentStatuses, registrationStatuses } from '../../schemaTypes/constants'
+import { insurers, labelFor, paymentStatuses, registrationStatuses } from '../../schemaTypes/constants'
 
 // ---------- Data ----------
 
@@ -84,6 +84,83 @@ const REGISTRATIONS_QUERY = `*[
     null
   )
 } | order(lower(name) asc)`
+
+// Kompletní údaje pro export do tabulky
+const EXPORT_QUERY = `*[
+  (_type == "campRegistration" && season._ref == $sourceId) ||
+  (_type == "adultRegistration" && event._ref == $sourceId)
+] | order(lower(lastName) asc, lower(firstName) asc)`
+
+type ExportRow = Record<string, unknown> & {
+  _type: string
+  payment?: Registration['payment'] & { paidAt?: string }
+  billing?: { name?: string; street?: string; city?: string; zip?: string; ico?: string; dic?: string }
+}
+
+/** Buňka CSV: uvozovky, a ochrana proti vzorcům v Excelu (text z formuláře na webu). */
+function csvCell(value: unknown) {
+  let text = value === undefined || value === null ? '' : typeof value === 'boolean' ? (value ? 'ano' : 'ne') : String(value)
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
+  return `"${text.replace(/"/g, '""')}"`
+}
+
+const formatDateCz = (value: unknown) => {
+  if (typeof value !== 'string' || !value) return ''
+  const date = new Date(value)
+  if (value.length > 10) return date.toLocaleString('cs-CZ')
+  const [y, m, d] = value.split('-')
+  return `${Number(d)}. ${Number(m)}. ${y}`
+}
+
+function exportColumns(type: string): [string, (row: ExportRow) => unknown][] {
+  const common: [string, (row: ExportRow) => unknown][] = [
+    ['Stav přihlášky', (row) => labelFor(registrationStatuses, String(row.status ?? '')) || row.status],
+    ['Stav platby', (row) => labelFor(paymentStatuses, row.payment?.status ?? 'unpaid').replace(/^\W+\s*/, '')],
+    ['K úhradě (Kč)', (row) => row.payment?.amountDue],
+    ['Zaplaceno (Kč)', (row) => row.payment?.amountPaid ?? 0],
+    ['Variabilní symbol', (row) => row.payment?.variableSymbol],
+    ['Datum platby', (row) => formatDateCz(row.payment?.paidAt)],
+  ]
+  if (type === 'campRegistration') {
+    return [
+      ['Příjmení', (row) => row.lastName],
+      ['Jméno', (row) => row.firstName],
+      ['Datum narození', (row) => formatDateCz(row.birthDate)],
+      ['Rodné číslo', (row) => row.birthNumber],
+      ['Zdravotní pojišťovna', (row) => insurers.find((item) => item.value === row.insurance)?.title ?? row.insurance],
+      ['Škola', (row) => row.school],
+      ['Třída', (row) => row.grade],
+      ['Zdravotní omezení, alergie, léky', (row) => row.healthNotes],
+      ['Zákonný zástupce', (row) => [row.guardianFirstName, row.guardianLastName].filter(Boolean).join(' ')],
+      ['Vztah k dítěti', (row) => row.guardianRelation],
+      ['Telefon', (row) => row.phone],
+      ['E-mail', (row) => row.email],
+      ...common,
+      ['Fakturace: jméno / firma', (row) => row.billing?.name],
+      ['Fakturace: ulice', (row) => row.billing?.street],
+      ['Fakturace: obec', (row) => row.billing?.city],
+      ['Fakturace: PSČ', (row) => row.billing?.zip],
+      ['Fakturace: IČO', (row) => row.billing?.ico],
+      ['Fakturace: DIČ', (row) => row.billing?.dic],
+      ['Potvrzení pro pojišťovnu', (row) => row.insuranceConfirmation],
+      ['Poznámka od rodičů', (row) => row.note],
+      ['Odpověď táborníka', (row) => row.childAnswer],
+      ['Interní poznámka', (row) => row.internalNote],
+      ['Odesláno', (row) => formatDateCz(row.submittedAt)],
+    ]
+  }
+  return [
+    ['Příjmení', (row) => row.lastName],
+    ['Jméno', (row) => row.firstName],
+    ['Datum narození', (row) => formatDateCz(row.birthDate)],
+    ['Telefon', (row) => row.phone],
+    ['E-mail', (row) => row.email],
+    ...common,
+    ['Poznámka účastníka', (row) => row.note],
+    ['Interní poznámka', (row) => row.internalNote],
+    ['Odesláno', (row) => formatDateCz(row.submittedAt)],
+  ]
+}
 
 const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
   "subject": paymentReminder.subject,
@@ -372,6 +449,33 @@ export function RegistrationsTool() {
     }
   }
 
+  /** Stáhne všechny přihlášky vybrané akce jako tabulku (CSV, otevře se v Excelu). */
+  async function exportTable() {
+    if (!source) return
+    setBusy('export')
+    try {
+      const rows = await client.fetch<ExportRow[]>(EXPORT_QUERY, { sourceId })
+      const columns = exportColumns(source._type === 'campSeason' ? 'campRegistration' : 'adultRegistration')
+      // Středník a BOM, aby český Excel správně rozdělil sloupce a zobrazil diakritiku
+      const csv =
+        '\uFEFF' +
+        [columns.map(([title]) => csvCell(title)).join(';'), ...rows.map((row) => columns.map(([, get]) => csvCell(get(row))).join(';'))].join(
+          '\r\n',
+        )
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `prihlasky-${source.label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}.csv`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      toast.push({ status: 'success', title: `Staženo ${rows.length} přihlášek` })
+    } catch {
+      toast.push({ status: 'error', title: 'Tabulku se nepodařilo stáhnout' })
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function copyUnpaidEmails() {
     const emails = [
       ...new Set(
@@ -484,6 +588,14 @@ export function RegistrationsTool() {
                 onChange={(event) => setSearch(event.currentTarget.value)}
               />
             </Box>
+            <Button
+              icon={DocumentSheetIcon}
+              mode="ghost"
+              text="Stáhnout tabulku"
+              disabled={!registrations?.length}
+              loading={busy === 'export'}
+              onClick={exportTable}
+            />
             <Button
               icon={ClipboardIcon}
               mode="ghost"

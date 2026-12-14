@@ -4183,6 +4183,13 @@
               },
               "optional": true
             },
+            "role": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "person": {
               "type": "objectAttribute",
               "value": {
@@ -4221,6 +4228,13 @@
           "type": "object",
           "attributes": {
             "label": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "role": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"
