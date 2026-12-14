@@ -157,23 +157,6 @@ export type BankPayment = {
   note?: string;
 };
 
-export type TeamMember = {
-  _id: string;
-  _type: "teamMember";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name: string;
-  nickname?: string;
-  role?: string;
-  sections?: Array<string>;
-  photo?: ImageWithAlt;
-  card?: ImageWithAlt;
-  quote?: string;
-  active?: boolean;
-  order?: number;
-};
-
 export type AdultEventReference = {
   _ref: string;
   _type: "reference";
@@ -673,6 +656,7 @@ export type SiteSettings = {
     label?: string;
     role?: string;
     person?: string;
+    photoFrom?: TeamMemberReference;
     email?: string;
     phone?: string;
     address?: string;
@@ -681,6 +665,7 @@ export type SiteSettings = {
     label?: string;
     role?: string;
     person?: string;
+    photoFrom?: TeamMemberReference;
     email?: string;
     phone?: string;
   };
@@ -726,6 +711,23 @@ export type SiteSettings = {
     subject?: string;
     body?: string;
   };
+};
+
+export type TeamMember = {
+  _id: string;
+  _type: "teamMember";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  nickname?: string;
+  role?: string;
+  sections?: Array<string>;
+  photo?: ImageWithAlt;
+  card?: ImageWithAlt;
+  quote?: string;
+  active?: boolean;
+  order?: number;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -841,7 +843,6 @@ export type AllSanitySchemaTypes =
   | CampRegistrationReference
   | AdultRegistrationReference
   | BankPayment
-  | TeamMember
   | AdultEventReference
   | AdultRegistration
   | TeamMemberReference
@@ -864,6 +865,7 @@ export type AllSanitySchemaTypes =
   | SanityImageHotspot
   | HomePage
   | SiteSettings
+  | TeamMember
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -906,6 +908,7 @@ export type SETTINGS_QUERY_RESULT = {
     label?: string;
     role?: string;
     person?: string;
+    photoFrom?: TeamMemberReference;
     email?: string;
     phone?: string;
     address?: string;
@@ -914,6 +917,7 @@ export type SETTINGS_QUERY_RESULT = {
     label?: string;
     role?: string;
     person?: string;
+    photoFrom?: TeamMemberReference;
     email?: string;
     phone?: string;
   } | null;
@@ -1575,7 +1579,7 @@ export type ABOUT_PAGE_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: CONTACT_PAGE_QUERY
-// Query: {  "page": *[_type == "contactPage" && _id == "contactPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, formSection, formSuccess, mapSection, location, directions  },  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    contact, erasmusContact, organization,    socialLinks[]{ _key, platform, url }  }}
+// Query: {  "page": *[_type == "contactPage" && _id == "contactPage"][0]{    hero{ eyebrow, title, text, image{   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions } },    seoDescription, formSection, formSuccess, mapSection, location, directions  },  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    "contacts": [contact, erasmusContact][defined(@)]{      label, role, person, email, phone, address,      "picture": coalesce(photoFrom->card, photoFrom->photo){   asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip,  "dimensions": asset->metadata.dimensions }    },    contact, organization,    socialLinks[]{ _key, platform, url }  }}
 export type CONTACT_PAGE_QUERY_RESULT = {
   page: {
     hero: {
@@ -1602,20 +1606,49 @@ export type CONTACT_PAGE_QUERY_RESULT = {
     directions: BlockContent | null;
   } | null;
   settings: {
+    contacts: Array<
+      | {
+          label: string | null;
+          role: string | null;
+          person: string | null;
+          email: string | null;
+          phone: string | null;
+          address: null;
+          picture: {
+            asset: SanityImageAssetReference | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: string | null;
+            lqip: string | null;
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        }
+      | null
+      | {
+          label: string | null;
+          role: string | null;
+          person: string | null;
+          email: string | null;
+          phone: string | null;
+          address: string | null;
+          picture: {
+            asset: SanityImageAssetReference | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: string | null;
+            lqip: string | null;
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        }
+    >;
     contact: {
       label?: string;
       role?: string;
       person?: string;
+      photoFrom?: TeamMemberReference;
       email?: string;
       phone?: string;
       address?: string;
-    } | null;
-    erasmusContact: {
-      label?: string;
-      role?: string;
-      person?: string;
-      email?: string;
-      phone?: string;
     } | null;
     organization: {
       name?: string;
@@ -1644,6 +1677,6 @@ declare module "@sanity/client" {
     '{\n  "page": *[_type == "erasmusPage" && _id == "erasmusPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, about, euNotice, emptyText,\n    currentSection, hostingSection, sendingSection, teamSection\n  },\n  "team": *[_type == "teamMember" && active != false && "erasmus" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  card{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "current": *[_type == "erasmusProject" && status in ["planned", "open", "full"]] | order(startDate asc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "hosting": *[_type == "erasmusProject" && role == "hosting" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n },\n  "sending": *[_type == "erasmusProject" && role == "sending" && status == "finished"] | order(startDate desc){ \n  _id, role, status, city, startDate, endDate, ageRange, participants, applicationsOpen, applicationDeadline,\n  "title": title.cs, "country": country.cs, "summary": summary.cs, "costInfo": costInfo.cs,\n  partners[]{ _key, name, country, url },\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ERASMUS_PAGE_QUERY_RESULT;
     '{\n  "page": *[_type == "adultsPage" && _id == "adultsPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, retreatSection, campSection, teamSection, emptyText\n  },\n  "team": *[_type == "teamMember" && active != false && "adults" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  card{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n },\n  "events": *[_type == "adultEvent" && status != "cancelled"] | order(startDate desc){ \n  _id, kind, status, title, startDate, endDate, place, summary, description, price, priceNote, capacity, registrationOpen,\n  "teamNames": team[]->name,\n  coverImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  gallery[]{ \n  _key, asset, hotspot, crop, alt, caption\n }\n }\n}': ADULTS_PAGE_QUERY_RESULT;
     '{\n  "page": *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, storySection, story, storyImage{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n    milestones[]{ _key, year, text },\n    teamSection\n  },\n  "team": *[_type == "teamMember" && active != false && "core" in sections] | order(order asc, name asc){ \n  _id, name, nickname, role, quote,\n  photo{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n },\n  card{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n }\n}': ABOUT_PAGE_QUERY_RESULT;
-    '{\n  "page": *[_type == "contactPage" && _id == "contactPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, formSection, formSuccess, mapSection, location, directions\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    contact, erasmusContact, organization,\n    socialLinks[]{ _key, platform, url }\n  }\n}': CONTACT_PAGE_QUERY_RESULT;
+    '{\n  "page": *[_type == "contactPage" && _id == "contactPage"][0]{\n    hero{ eyebrow, title, text, image{ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n } },\n    seoDescription, formSection, formSuccess, mapSection, location, directions\n  },\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    "contacts": [contact, erasmusContact][defined(@)]{\n      label, role, person, email, phone, address,\n      "picture": coalesce(photoFrom->card, photoFrom->photo){ \n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip,\n  "dimensions": asset->metadata.dimensions\n }\n    },\n    contact, organization,\n    socialLinks[]{ _key, platform, url }\n  }\n}': CONTACT_PAGE_QUERY_RESULT;
   }
 }

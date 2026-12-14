@@ -171,7 +171,11 @@ export const CONTACT_PAGE_QUERY = defineQuery(`{
     seoDescription, formSection, formSuccess, mapSection, location, directions
   },
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
-    contact, erasmusContact, organization,
+    "contacts": [contact, erasmusContact][defined(@)]{
+      label, role, person, email, phone, address,
+      "picture": coalesce(photoFrom->card, photoFrom->photo){ ${imageFields} }
+    },
+    contact, organization,
     socialLinks[]{ _key, platform, url }
   }
 }`)
