@@ -26,6 +26,7 @@ export const SETTINGS_QUERY = defineQuery(`
     mainNavigation[]{ _key, ${linkFields}, children[]{ _key, ${linkFields} } },
     headerCta{ ${linkFields} },
     contact,
+    erasmusContact,
     organization,
     socialLinks[]{ _key, platform, url },
     footerText,
@@ -72,7 +73,7 @@ export const HOME_QUERY = defineQuery(`
 export const CAMP_REGISTRATION_PAGE_QUERY = defineQuery(`{
   "season": *[_type == "campSeason" && registrationOpen == true] | order(year desc)[0]{
     year, theme, summary, startDate, endDate, place, ageRange, capacity, childQuestion,
-    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note }
+    pricing{ price, note }
   },
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
     registrationForm,
@@ -102,7 +103,7 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
   },
   "current": *[_type == "campSeason"] | order(year desc)[0]{
     year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,
-    pricing{ price, earlyPrice, earlyPriceUntil, siblingDiscount, note },
+    pricing{ price, note },
     coverImage{ ${imageFields} },
     documents[]{ ${fileFields} },
     gallery[]{ ${galleryFields} },
@@ -170,7 +171,7 @@ export const CONTACT_PAGE_QUERY = defineQuery(`{
     seoDescription, formSection, formSuccess, mapSection, location, directions
   },
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
-    contact, organization,
+    contact, erasmusContact, organization,
     socialLinks[]{ _key, platform, url }
   }
 }`)

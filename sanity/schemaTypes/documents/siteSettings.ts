@@ -62,20 +62,28 @@ export const siteSettings = defineType({
 
     defineField({
       name: 'contact',
-      title: 'Kontakt',
+      title: 'Kontakt: dětský tábor',
+      description: 'Hlavní kontakt webu. Používá se i v přihlášce a v e-mailech rodičům.',
       type: 'object',
       group: 'contact',
       fields: [
+        defineField({ name: 'label', title: 'Nadpis', description: 'Např. „Dětský tábor“.', type: 'string' }),
         defineField({ name: 'person', title: 'Kontaktní osoba', type: 'string' }),
         defineField({ name: 'email', title: 'E-mail', type: 'string', validation: (rule) => rule.email() }),
         defineField({ name: 'phone', title: 'Telefon', type: 'string' }),
-        defineField({
-          name: 'phoneNote',
-          title: 'Poznámka k telefonu',
-          description: 'Např. kdy je nejlepší volat.',
-          type: 'string',
-        }),
         defineField({ name: 'address', title: 'Adresa', type: 'text', rows: 3 }),
+      ],
+    }),
+    defineField({
+      name: 'erasmusContact',
+      title: 'Kontakt: Erasmus+',
+      type: 'object',
+      group: 'contact',
+      fields: [
+        defineField({ name: 'label', title: 'Nadpis', description: 'Např. „Erasmus+“.', type: 'string' }),
+        defineField({ name: 'person', title: 'Kontaktní osoba', type: 'string' }),
+        defineField({ name: 'email', title: 'E-mail', type: 'string', validation: (rule) => rule.email() }),
+        defineField({ name: 'phone', title: 'Telefon', type: 'string' }),
       ],
     }),
     defineField({

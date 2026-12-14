@@ -46,25 +46,31 @@ export function SiteFooter({ settings }: { settings: SETTINGS_QUERY_RESULT }) {
               {settings?.footerContactHeading && (
                 <h2 className="font-display text-xl text-ochre-100">{settings.footerContactHeading}</h2>
               )}
-              <ul className="mt-3 space-y-2">
-                {contact.person && <li className="font-semibold text-sand-50">{contact.person}</li>}
-                {contact.phone && (
-                  <li>
-                    <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="hover:text-ochre-100">
-                      {contact.phone}
-                    </a>
-                    {contact.phoneNote && <span className="block text-sm text-sand-200/80">{contact.phoneNote}</span>}
-                  </li>
+              <div className="mt-3 space-y-6">
+                {[contact, settings?.erasmusContact].map((item, index) =>
+                  item && (item.person || item.phone || item.email) ? (
+                    <ul key={index} className="space-y-1.5">
+                      {item.label && <li className="text-sm text-sand-200/80">{item.label}</li>}
+                      {item.person && <li className="font-semibold text-sand-50">{item.person}</li>}
+                      {item.phone && (
+                        <li>
+                          <a href={`tel:${item.phone.replace(/\s/g, '')}`} className="hover:text-ochre-100">
+                            {item.phone}
+                          </a>
+                        </li>
+                      )}
+                      {item.email && (
+                        <li>
+                          <a href={`mailto:${item.email}`} className="break-all hover:text-ochre-100">
+                            {item.email}
+                          </a>
+                        </li>
+                      )}
+                      {index === 0 && contact?.address && <li className="whitespace-pre-line text-sand-200">{contact.address}</li>}
+                    </ul>
+                  ) : null,
                 )}
-                {contact.email && (
-                  <li>
-                    <a href={`mailto:${contact.email}`} className="break-all hover:text-ochre-100">
-                      {contact.email}
-                    </a>
-                  </li>
-                )}
-                {contact.address && <li className="whitespace-pre-line text-sand-200">{contact.address}</li>}
-              </ul>
+              </div>
             </div>
           )}
 

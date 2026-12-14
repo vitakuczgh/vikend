@@ -2069,7 +2069,7 @@
         "value": {
           "type": "string"
         },
-        "optional": true
+        "optional": false
       },
       "insurance": {
         "type": "objectAttribute",
@@ -2164,13 +2164,6 @@
         },
         "optional": true
       },
-      "siblings": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
       "healthNotes": {
         "type": "objectAttribute",
         "value": {
@@ -2239,13 +2232,6 @@
         },
         "optional": false
       },
-      "address": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
       "payment": {
         "type": "objectAttribute",
         "value": {
@@ -2254,10 +2240,54 @@
         },
         "optional": true
       },
-      "invoice": {
+      "billing": {
         "type": "objectAttribute",
         "value": {
-          "type": "string"
+          "type": "object",
+          "attributes": {
+            "name": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": false
+            },
+            "street": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": false
+            },
+            "city": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": false
+            },
+            "zip": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": false
+            },
+            "ico": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "dic": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            }
+          }
         },
         "optional": true
       },
@@ -2507,27 +2537,6 @@
           "type": "object",
           "attributes": {
             "price": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "number"
-              },
-              "optional": true
-            },
-            "earlyPrice": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "number"
-              },
-              "optional": true
-            },
-            "earlyPriceUntil": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "string"
-              },
-              "optional": true
-            },
-            "siblingDiscount": {
               "type": "objectAttribute",
               "value": {
                 "type": "number"
@@ -4167,6 +4176,13 @@
         "value": {
           "type": "object",
           "attributes": {
+            "label": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "person": {
               "type": "objectAttribute",
               "value": {
@@ -4188,14 +4204,44 @@
               },
               "optional": true
             },
-            "phoneNote": {
+            "address": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            }
+          }
+        },
+        "optional": true
+      },
+      "erasmusContact": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "label": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"
               },
               "optional": true
             },
-            "address": {
+            "person": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "email": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "phone": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"

@@ -14,7 +14,7 @@ import { writeClient } from '@/sanity/lib/writeClient'
 // datum vystavení a splatnosti se uloží do přihlášky při prvním vystavení a dál se nemění.
 
 const INVOICE_QUERY = `*[_id == $id && _type == "campRegistration"][0]{
-  _id, status, firstName, lastName, guardianFirstName, guardianLastName, address, email, invoice, payment,
+  _id, status, firstName, lastName, guardianFirstName, guardianLastName, email, billing, payment,
   "season": season->{ year, theme, startDate, endDate, place },
   "settings": *[_id == "siteSettings"][0]{
     title, contact,
@@ -29,9 +29,8 @@ export type InvoiceData = {
   lastName: string | null
   guardianFirstName: string | null
   guardianLastName: string | null
-  address: string | null
   email: string | null
-  invoice: string | null
+  billing: { name?: string; street?: string; city?: string; zip?: string; ico?: string; dic?: string } | null
   payment: {
     amountDue?: number
     variableSymbol?: string
@@ -199,17 +198,22 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   }
   if (org.registry) leftY = block(wrap(org.registry, regular, 8, colWidth), MARGIN, leftY - 4, 8, regular, soft)
 
-  // Odběratel: zaměstnavatel z přihlášky, jinak zákonný zástupce
-  const employer = data.invoice?.trim()
-  const customerLines = employer
-    ? wrap(employer, regular, 10, colWidth)
-    : [guardian, ...wrap(data.address ?? '', regular, 10, colWidth)]
+  // Odběratel: fakturační údaje z přihlášky (rodič, nebo firma s IČO)
+  const billing = data.billing ?? {}
+  const company = Boolean(billing.ico)
+  const customerLines = [
+    ...wrap(billing.name || guardian, regular, 10, colWidth),
+    ...wrap(billing.street ?? '', regular, 10, colWidth),
+    [billing.zip, billing.city].filter(Boolean).join(' '),
+    ...(billing.ico ? [`IČO: ${billing.ico}`] : []),
+    ...(billing.dic ? [`DIČ: ${billing.dic}`] : []),
+  ].filter(Boolean)
   let rightY = top
   customerLines.forEach((line, index) => {
     text(page, line, rightX, rightY, index === 0 ? 11 : 10, index === 0 ? bold : regular)
     rightY -= 15
   })
-  if (employer && guardian) rightY = block([`Za zaměstnance: ${guardian}`], rightX, rightY - 4, 9, regular, soft)
+  if (company && guardian) rightY = block([`Za zaměstnance: ${guardian}`], rightX, rightY - 4, 9, regular, soft)
 
   y = Math.min(leftY, rightY) - 18
 

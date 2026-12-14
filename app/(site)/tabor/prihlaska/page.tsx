@@ -49,7 +49,6 @@ export default async function CampRegistrationPage() {
     )
   }
 
-  const pricing = season.pricing
   const facts = seasonFacts(season)
 
   return (
@@ -90,7 +89,6 @@ export default async function CampRegistrationPage() {
       <section className="mx-auto max-w-4xl px-4 pb-24 sm:px-6">
         <RegistrationForm
           childQuestion={season.childQuestion ?? null}
-          siblingDiscount={pricing?.siblingDiscount ?? null}
           gdprText={form?.gdprText ?? null}
           successTitle={form?.successTitle ?? null}
           successText={form?.successText ?? null}

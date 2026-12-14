@@ -105,14 +105,6 @@ export const campSeason = defineType({
       group: 'registration',
       fields: [
         defineField({ name: 'price', title: 'Cena (Kč)', type: 'number' }),
-        defineField({ name: 'earlyPrice', title: 'Zvýhodněná cena (Kč)', type: 'number' }),
-        defineField({ name: 'earlyPriceUntil', title: 'Zvýhodněná cena při platbě do', type: 'date' }),
-        defineField({
-          name: 'siblingDiscount',
-          title: 'Sleva na sourozence (Kč)',
-          type: 'number',
-          initialValue: 100,
-        }),
         defineField({ name: 'note', title: 'Poznámka k ceně', type: 'text', rows: 2 }),
       ],
     }),

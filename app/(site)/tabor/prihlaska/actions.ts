@@ -38,7 +38,7 @@ type OpenSeason = {
   bankAccount: string | null
   invoiceDueDays: number | null
   capacity: number | null
-  pricing: { price?: number; earlyPrice?: number; earlyPriceUntil?: string } | null
+  pricing: { price?: number } | null
   taken: number
 }
 
@@ -46,11 +46,7 @@ const text = (form: FormData, name: string, max = 200) => String(form.get(name) 
 
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date())
 
-function priceFor(season: OpenSeason) {
-  const { price, earlyPrice, earlyPriceUntil } = season.pricing ?? {}
-  if (earlyPrice && earlyPriceUntil && today() <= earlyPriceUntil) return earlyPrice
-  return price ?? null
-}
+const priceFor = (season: OpenSeason) => season.pricing?.price ?? null
 
 /** Variabilní symbol: poslední dvojčíslí roku + pořadové číslo přihlášky (např. 27001). */
 async function nextVariableSymbol(season: OpenSeason) {
@@ -92,14 +88,24 @@ export async function submitCampRegistration(
   required('school')
   required('guardianFirstName')
   required('guardianLastName')
-  required('address')
+  required('billingName')
+  required('billingStreet')
+  required('billingCity')
 
   const birthDate = text(form, 'birthDate', 10)
   if (birthDate && (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate >= today())) {
     errors.birthDate = 'Zkontrolujte datum narození'
   }
   const birthNumber = text(form, 'birthNumber', 11)
-  if (birthNumber && !/^\d{6}\/?\d{3,4}$/.test(birthNumber)) errors.birthNumber = 'Ve tvaru 123456/7890'
+  if (!birthNumber) errors.birthNumber = 'Vyplňte prosím'
+  else if (!/^\d{6}\/?\d{3,4}$/.test(birthNumber)) errors.birthNumber = 'Ve tvaru 123456/7890'
+
+  const billingZip = text(form, 'billingZip', 10).replace(/\s/g, '')
+  if (!/^\d{5}$/.test(billingZip)) errors.billingZip = 'PSČ má 5 číslic'
+  const billingIco = text(form, 'billingIco', 12).replace(/\s/g, '')
+  if (billingIco && !/^\d{8}$/.test(billingIco)) errors.billingIco = 'IČO má 8 číslic'
+  const billingDic = text(form, 'billingDic', 14).replace(/\s/g, '').toUpperCase()
+  if (billingDic && !/^[A-Z]{2}\d{8,10}$/.test(billingDic)) errors.billingDic = 'Ve tvaru CZ12345678'
 
   if (!insurers.some((item) => item.value === text(form, 'insurance'))) errors.insurance = 'Vyberte pojišťovnu'
   if (!grades.includes(text(form, 'grade'))) errors.grade = 'Vyberte třídu'
@@ -139,19 +145,24 @@ export async function submitCampRegistration(
       firstName,
       lastName,
       birthDate,
-      birthNumber: birthNumber || undefined,
+      birthNumber,
       insurance: text(form, 'insurance'),
       school: text(form, 'school'),
       grade: text(form, 'grade'),
-      siblings: text(form, 'siblings') || undefined,
       healthNotes: text(form, 'healthNotes', 2000) || undefined,
       guardianFirstName: text(form, 'guardianFirstName'),
       guardianLastName: text(form, 'guardianLastName'),
       guardianRelation: text(form, 'guardianRelation'),
       email,
       phone,
-      address: text(form, 'address', 500),
-      invoice: text(form, 'invoice', 1000) || undefined,
+      billing: {
+        name: text(form, 'billingName'),
+        street: text(form, 'billingStreet'),
+        city: text(form, 'billingCity'),
+        zip: `${billingZip.slice(0, 3)} ${billingZip.slice(3)}`,
+        ico: billingIco || undefined,
+        dic: billingDic || undefined,
+      },
       insuranceConfirmation: form.get('insuranceConfirmation') === 'on',
       note: text(form, 'note', 2000) || undefined,
       childAnswer: text(form, 'childAnswer', 2000) || undefined,

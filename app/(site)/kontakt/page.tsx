@@ -48,27 +48,27 @@ export default async function ContactPage() {
       {/* Kontaktní údaje ze Nastavení webu */}
       {contact && (
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
-          <Reveal className="grid gap-px overflow-hidden rounded-[2rem] bg-sand-300/60 sm:grid-cols-2 lg:grid-cols-4">
-            {contact.person && (
-              <div className="bg-sand-100 p-6">
-                <p className="font-display text-xl text-olive-900">{contact.person}</p>
-              </div>
-            )}
-            {contact.phone && (
-              <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="group bg-sand-100 p-6 transition hover:bg-olive-100">
-                <p className="font-display text-2xl text-olive-900 group-hover:text-olive-700">{contact.phone}</p>
-                {contact.phoneNote && <p className="mt-1 text-sm text-ink-soft">{contact.phoneNote}</p>}
-              </a>
-            )}
-            {contact.email && (
-              <a href={`mailto:${contact.email}`} className="group bg-sand-100 p-6 transition hover:bg-olive-100">
-                <p className="font-display text-xl break-all text-olive-900 group-hover:text-olive-700">{contact.email}</p>
-              </a>
-            )}
-            {contact.address && (
-              <div className="bg-sand-100 p-6">
-                <p className="whitespace-pre-line text-ink-soft">{contact.address}</p>
-              </div>
+          <Reveal className="grid gap-5 md:grid-cols-2">
+            {[contact, settings?.erasmusContact].map((item, index) =>
+              item && (item.person || item.phone || item.email) ? (
+                <div key={index} className="flex flex-col rounded-[2rem] bg-sand-100 p-6 sm:p-8">
+                  {item.label && <h2 className="font-display text-lg text-ochre-700 italic">{item.label}</h2>}
+                  {item.person && <p className="mt-1 font-display text-2xl text-olive-900">{item.person}</p>}
+                  <div className="mt-5 flex flex-col gap-3">
+                    {item.phone && (
+                      <a href={`tel:${item.phone.replace(/\s/g, '')}`} className="font-display text-2xl text-olive-900 hover:text-ochre-600">
+                        {item.phone}
+                      </a>
+                    )}
+                    {item.email && (
+                      <a href={`mailto:${item.email}`} className="text-lg font-semibold break-all text-olive-800 underline-offset-4 hover:text-ochre-600 hover:underline">
+                        {item.email}
+                      </a>
+                    )}
+                  </div>
+                  {index === 0 && contact?.address && <p className="mt-5 whitespace-pre-line text-ink-soft">{contact.address}</p>}
+                </div>
+              ) : null,
             )}
           </Reveal>
           {(org || settings?.socialLinks?.length) && (

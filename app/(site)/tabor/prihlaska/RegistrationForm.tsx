@@ -10,7 +10,6 @@ import { submitCampRegistration, type RegistrationState } from './actions'
 
 type Props = {
   childQuestion: string | null
-  siblingDiscount: number | null
   gdprText: string | null
   successTitle: string | null
   successText: string | null
@@ -104,7 +103,7 @@ export function RegistrationForm(props: Props) {
           <Field label="Datum narození" error={errors.birthDate} required>
             <input {...field('birthDate')} type="date" className={input} />
           </Field>
-          <Field label="Rodné číslo" hint="Potřebujeme ho při jednání se zdravotní pojišťovnou." error={errors.birthNumber}>
+          <Field label="Rodné číslo" hint="Potřebujeme ho při jednání se zdravotní pojišťovnou." error={errors.birthNumber} required>
             <input {...field('birthNumber')} inputMode="numeric" placeholder="123456/7890" className={input} />
           </Field>
           <Field label="Zdravotní pojišťovna" error={errors.insurance} required>
@@ -125,19 +124,8 @@ export function RegistrationForm(props: Props) {
               ))}
             </select>
           </Field>
-          <Field label="Základní škola" error={errors.school} required wide>
+          <Field label="Název školy" error={errors.school} required wide>
             <input {...field('school')} className={input} />
-          </Field>
-          <Field
-            label="Sourozenci na táboře"
-            hint={
-              props.siblingDiscount
-                ? `Pokud s námi jede i sourozenec, napište jeho jméno. Každý pak získá slevu ${props.siblingDiscount} Kč.`
-                : 'Pokud s námi jede i sourozenec, napište jeho jméno.'
-            }
-            wide
-          >
-            <input {...field('siblings')} className={input} />
           </Field>
           <Field label="Zdravotní omezení, alergie, léky" hint="Cokoliv, o čem by vedoucí a zdravotnice měli vědět." wide>
             <textarea {...field('healthNotes')} rows={3} className={input} />
@@ -165,19 +153,9 @@ export function RegistrationForm(props: Props) {
           <Field label="E-mail" error={errors.email} required wide>
             <input {...field('email')} type="email" autoComplete="email" className={input} />
           </Field>
-          <Field label="Adresa" error={errors.address} required wide>
-            <input {...field('address')} autoComplete="street-address" placeholder="Ulice a číslo, město, PSČ" className={input} />
-          </Field>
         </Section>
 
         <Section title="Doplňující údaje">
-          <Field
-            label="Faktura pro zaměstnavatele"
-            hint="Pokud vám tábor proplácí zaměstnavatel, napište jeho název, adresu a IČO."
-            wide
-          >
-            <textarea {...field('invoice')} rows={2} className={input} />
-          </Field>
           <Checkbox name="insuranceConfirmation" defaultChecked={values.insuranceConfirmation === 'on'}>
             Na konci tábora chci potvrzení o účasti pro zdravotní pojišťovnu
           </Checkbox>
@@ -189,6 +167,30 @@ export function RegistrationForm(props: Props) {
               <textarea {...field('childAnswer')} rows={3} className={input} />
             </Field>
           )}
+        </Section>
+
+        <Section title="Fakturační údaje">
+          <p className="text-ink-soft sm:col-span-2">
+            Na tyto údaje vystavíme fakturu. Pokud vám tábor proplácí zaměstnavatel, vyplňte údaje firmy včetně IČO.
+          </p>
+          <Field label="Jméno a příjmení / název firmy" error={errors.billingName} required wide>
+            <input {...field('billingName')} autoComplete="name" className={input} />
+          </Field>
+          <Field label="Ulice a číslo popisné" error={errors.billingStreet} required wide>
+            <input {...field('billingStreet')} autoComplete="address-line1" className={input} />
+          </Field>
+          <Field label="Obec" error={errors.billingCity} required>
+            <input {...field('billingCity')} autoComplete="address-level2" className={input} />
+          </Field>
+          <Field label="PSČ" error={errors.billingZip} required>
+            <input {...field('billingZip')} autoComplete="postal-code" inputMode="numeric" placeholder="123 45" className={input} />
+          </Field>
+          <Field label="IČO" hint="Jen pokud fakturujeme firmě." error={errors.billingIco}>
+            <input {...field('billingIco')} inputMode="numeric" className={input} />
+          </Field>
+          <Field label="DIČ" hint="Jen u firmy, která je plátcem DPH." error={errors.billingDic}>
+            <input {...field('billingDic')} placeholder="CZ12345678" className={input} />
+          </Field>
         </Section>
 
         <Section title="Souhlasy">

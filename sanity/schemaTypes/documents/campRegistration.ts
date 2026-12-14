@@ -42,6 +42,7 @@ export const campRegistration = defineType({
       description: 'Potřeba při jednání se zdravotní pojišťovnou.',
       type: 'string',
       group: 'child',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'insurance',
@@ -50,15 +51,8 @@ export const campRegistration = defineType({
       group: 'child',
       options: { list: insurers },
     }),
-    defineField({ name: 'school', title: 'Základní škola', type: 'string', group: 'child' }),
+    defineField({ name: 'school', title: 'Název školy', type: 'string', group: 'child' }),
     defineField({ name: 'grade', title: 'Třída', type: 'string', group: 'child', options: { list: grades } }),
-    defineField({
-      name: 'siblings',
-      title: 'Sourozenci na táboře',
-      description: 'Za každého přihlášeného sourozence je sleva.',
-      type: 'string',
-      group: 'child',
-    }),
     defineField({
       name: 'healthNotes',
       title: 'Zdravotní omezení, alergie, léky',
@@ -78,16 +72,22 @@ export const campRegistration = defineType({
       validation: (rule) => rule.required().email(),
     }),
     defineField({ name: 'phone', title: 'Telefon', type: 'string', group: 'guardian', validation: (rule) => rule.required() }),
-    defineField({ name: 'address', title: 'Adresa', type: 'text', rows: 2, group: 'guardian' }),
 
     defineField({ name: 'payment', title: 'Platba', type: 'payment', group: 'payment' }),
     defineField({
-      name: 'invoice',
-      title: 'Faktura pro zaměstnavatele',
-      description: 'Údaje firmy, pokud tábor proplácí jiná právnická osoba.',
-      type: 'text',
-      rows: 3,
+      name: 'billing',
+      title: 'Fakturační údaje',
+      description: 'Na koho se vystavuje faktura (rodič, nebo firma, která tábor proplácí).',
+      type: 'object',
       group: 'payment',
+      fields: [
+        defineField({ name: 'name', title: 'Jméno a příjmení / název firmy', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'street', title: 'Ulice a číslo popisné', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'city', title: 'Obec', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'zip', title: 'PSČ', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'ico', title: 'IČO', description: 'Jen u firmy.', type: 'string' }),
+        defineField({ name: 'dic', title: 'DIČ', description: 'Jen u firmy, je-li plátcem DPH.', type: 'string' }),
+      ],
     }),
     defineField({
       name: 'insuranceConfirmation',
