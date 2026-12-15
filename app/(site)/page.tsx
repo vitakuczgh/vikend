@@ -42,7 +42,7 @@ export default async function HomePage() {
       {hero && (
         <section className="relative overflow-hidden">
           <HeroSketch />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
+          <div className={`relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28 ${highlight?.title ? 'pb-8' : 'pb-20'}`}>
             <div className="animate-rise">
               {hero.eyebrow && (
                 <Eyebrow className="relative inline-block text-ochre-600">
@@ -72,7 +72,7 @@ export default async function HomePage() {
             </div>
 
             {heroImage?.asset && (
-              <div className="animate-rise relative mx-auto w-full max-w-md lg:max-w-none" style={{ '--delay': '120ms' } as React.CSSProperties}>
+              <div className={`animate-rise relative mx-auto w-full max-w-md lg:block lg:max-w-none ${highlight?.title ? 'hidden' : ''}`} style={{ '--delay': '120ms' } as React.CSSProperties}>
                 <Swirl now className="absolute -top-8 -right-4 size-24 text-ochre-500 sm:size-28" />
                 <TiltCard className="animate-float">
                   <SanityImage
@@ -311,7 +311,7 @@ type Highlight = NonNullable<NonNullable<HOME_QUERY_RESULT>['highlight']>
 /** Sekce „Letošní tábor“ ve vzhledu Moře: noční moře s vlnami, údaje na cedulkách, obrázek (plakát) vpravo. */
 function SeaHighlight({ highlight }: { highlight: Highlight }) {
   return (
-    <SeaBand labelledBy="highlight-title" image={highlight.image}>
+    <SeaBand labelledBy="highlight-title" image={highlight.image} href={highlight.cta?.href} imageLabel={highlight.cta?.label ?? highlight.title}>
       {highlight.eyebrow && <Eyebrow className="text-ochre-100">{highlight.eyebrow}</Eyebrow>}
       <h2 id="highlight-title" className="mt-2 text-4xl font-medium text-sand-50 sm:text-6xl">
         {highlight.title}

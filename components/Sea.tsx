@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 
 import { Fireflies } from './Doodles'
+import { SmartLink } from './SmartLink'
 import { Reveal } from './Reveal'
 import { SanityImage, type SanityImageValue } from './SanityImage'
 import { TiltCard } from './TiltCard'
@@ -89,13 +90,24 @@ export function SeaBand({
   image,
   children,
   below,
+  href,
+  imageLabel,
 }: {
   labelledBy: string
   image: SanityImageValue | null | undefined
   children: ReactNode
   /** Obsah pod obrázkem v pravém sloupci (např. galerie) */
   below?: ReactNode
+  /** Kam vede klik na obrázek (např. stránka tábora) */
+  href?: string | null
+  /** Popisek odkazu na obrázku pro čtečky */
+  imageLabel?: string | null
 }) {
+  const poster = image?.asset && (
+    <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
+      <SanityImage image={image} width={1100} sizes="(min-width: 1024px) 45vw, 90vw" className="w-full rounded-md" />
+    </div>
+  )
   return (
     <section aria-labelledby={labelledBy}>
       <Waves className="text-olive-900" />
@@ -111,9 +123,13 @@ export function SeaBand({
                   <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
                   <div className="sketch-bob">
                     <TiltCard>
-                      <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
-                        <SanityImage image={image} width={1100} sizes="(min-width: 1024px) 45vw, 90vw" className="w-full rounded-md" />
-                      </div>
+                      {href ? (
+                        <SmartLink href={href} aria-label={imageLabel ?? undefined} className="block rounded-lg">
+                          {poster}
+                        </SmartLink>
+                      ) : (
+                        poster
+                      )}
                     </TiltCard>
                   </div>
                 </div>
