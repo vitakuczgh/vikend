@@ -93,7 +93,7 @@ export default async function CampPage() {
 
   return (
     <>
-      <PageHero hero={page.hero} />
+      <PageHero hero={page.hero} uncropped />
       <SectionNav items={nav} />
 
       {/* Letošní tábor: vzhled Moře (noční moře s plakátem) */}
@@ -102,6 +102,7 @@ export default async function CampPage() {
           <SeaBand
             labelledBy={`${ids.current}-title`}
             image={current.coverImage}
+            ship
             below={
               !!currentGallery.length && (
                 <Gallery items={currentGallery} alt={`Tábor ${current.year}`} preview={4} className="grid-cols-2 sm:grid-cols-4" />

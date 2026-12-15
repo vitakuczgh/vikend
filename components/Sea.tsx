@@ -66,6 +66,31 @@ export function SkullFlag({ className = '' }: { className?: string }) {
   )
 }
 
+/** Kreslená pirátská loď na vlnách */
+export function ShipSketch({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 220 200" className={className} {...stroke}>
+      <path d="M22 132h176c-6 22-24 36-52 38H70c-26-2-42-16-48-38Z" />
+      <path d="M34 148h150" opacity="0.5" />
+      <circle cx="74" cy="141" r="3.5" />
+      <circle cx="104" cy="141" r="3.5" />
+      <circle cx="134" cy="141" r="3.5" />
+      <circle cx="164" cy="141" r="3.5" />
+      <path d="M22 132c-6-8-8-16-4-22l14 6" />
+      <path d="M198 132l10-20" />
+      <path d="M86 132V28" />
+      <path d="M140 132V44" />
+      <path d="M58 40c18 6 38 6 56 0-4 18-4 34 0 50-18 6-38 6-56 0 4-16 4-32 0-50Z" />
+      <path d="M62 96c16 5 32 5 48 0-3 10-3 20 0 28-16 4-32 4-48 0 3-8 3-18 0-28Z" />
+      <path d="M118 54c14 5 30 5 44 0-3 14-3 28 0 40-14 5-30 5-44 0 3-12 3-26 0-40Z" />
+      <path d="M86 28c8-6 16 4 26-2-2 6-2 12 0 16-10 6-18-4-26 2" />
+      <circle cx="99" cy="32" r="2.5" />
+      <path d="M6 178c10-6 18-6 28 0s18 6 28 0 18-6 28 0 18 6 28 0 18-6 28 0 18 6 28 0 18-6 28 0" opacity="0.7" />
+      <path d="M30 192c10-5 18-5 28 0s18 5 28 0 18-5 28 0 18 5 28 0 18-5 28 0" opacity="0.4" />
+    </svg>
+  )
+}
+
 /** Údaje (termín, cena…) na lehce nakřivo položených cedulkách. */
 export function SeaFacts({ facts, className = '' }: { facts: { key: string; label: string | null; value: string | null }[]; className?: string }) {
   if (!facts.length) return null
@@ -93,6 +118,7 @@ export function SeaBand({
   href,
   imageLabel,
   imageFirstOnMobile,
+  ship,
 }: {
   labelledBy: string
   image: SanityImageValue | null | undefined
@@ -105,6 +131,8 @@ export function SeaBand({
   imageLabel?: string | null
   /** Na mobilu dát obrázek nad text */
   imageFirstOnMobile?: boolean
+  /** Místo plakátu nakreslit pirátskou loď */
+  ship?: boolean
 }) {
   const poster = image?.asset && (
     <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
@@ -119,9 +147,14 @@ export function SeaBand({
         <CompassRose className="sketch-spin absolute -top-16 -left-16 size-72 text-sand-50/5" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
           <Reveal>{children}</Reveal>
-          {(image?.asset || below) && (
+          {(ship || image?.asset || below) && (
             <Reveal delay={150} className={`relative mx-auto flex w-full max-w-xl flex-col gap-8 ${imageFirstOnMobile ? '-order-1 mt-6 lg:order-none lg:mt-0' : ''}`}>
-              {image?.asset && (
+              {ship ? (
+                <div className="relative mx-auto w-full max-w-md">
+                  <SkullFlag className="absolute -top-6 right-4 size-16 rotate-6 text-ochre-500" />
+                  <ShipSketch className="sketch-bob w-full text-sand-100" />
+                </div>
+              ) : image?.asset && (
                 <div className="relative">
                   <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
                   <div className="sketch-bob">

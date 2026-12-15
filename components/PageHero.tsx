@@ -4,10 +4,12 @@ import { DoodleField } from './Sketches'
 
 type Props = {
   hero: { eyebrow?: string | null; title?: string | null; text?: string | null; image?: SanityImageValue } | null | undefined
+  /** Obrázek v původním poměru stran (např. plakát), bez ořezu na 4:3 */
+  uncropped?: boolean
 }
 
 /** Úvod podstránky: nadtitulek s podtržením, velký nadpis, text a volitelný obrázek. */
-export function PageHero({ hero }: Props) {
+export function PageHero({ hero, uncropped }: Props) {
   if (!hero?.title) return null
   const hasImage = !!hero.image?.asset
 
@@ -39,7 +41,7 @@ export function PageHero({ hero }: Props) {
             <SanityImage
               image={hero.image}
               width={1000}
-              aspect={4 / 3}
+              aspect={uncropped ? undefined : 4 / 3}
               sizes="(min-width: 1024px) 40vw, 90vw"
               className="w-full rounded-[2rem] object-cover"
               preload
