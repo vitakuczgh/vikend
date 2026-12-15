@@ -91,18 +91,67 @@ export function ShipSketch({ className = '' }: { className?: string }) {
   )
 }
 
-/** Údaje (termín, cena…) na lehce nakřivo položených cedulkách. */
-export function SeaFacts({ facts, className = '' }: { facts: { key: string; label: string | null; value: string | null }[]; className?: string }) {
+type Fact = { key: string; label: string | null; value: string | null }
+
+/** Malá kreslená ikonka podle názvu údaje (termín, místo, věk, cena), jinak kompas. */
+function FactIcon({ label, className = '' }: { label: string | null; className?: string }) {
+  const name = (label ?? '').toLowerCase()
+  const props = {
+    'aria-hidden': true,
+    viewBox: '0 0 32 32',
+    className,
+    ...stroke,
+    strokeWidth: 2,
+  } as const
+  if (name.startsWith('term') || name.includes('kdy'))
+    return (
+      <svg {...props}>
+        <rect x="5" y="7" width="22" height="20" rx="3" />
+        <path d="M5 13h22M11 4v6M21 4v6" />
+        <path d="M11 19h.1M16 19h.1M21 19h.1M11 23h.1M16 23h.1" strokeWidth={3} />
+      </svg>
+    )
+  if (name.startsWith('míst') || name.includes('kde'))
+    return (
+      <svg {...props}>
+        <circle cx="16" cy="7" r="3" />
+        <path d="M16 10v18M10 15h12" />
+        <path d="M6 19c0 5 4 9 10 9s10-4 10-9" />
+      </svg>
+    )
+  if (name.startsWith('věk'))
+    return (
+      <svg {...props}>
+        <circle cx="12" cy="10" r="4" />
+        <circle cx="22" cy="12" r="3" />
+        <path d="M4 27c0-5 4-9 8-9s8 4 8 9M19 20c4-1 9 2 9 7" />
+      </svg>
+    )
+  if (name.startsWith('cen'))
+    return (
+      <svg {...props}>
+        <ellipse cx="16" cy="9" rx="10" ry="4" />
+        <path d="M6 9v7c0 2 4 4 10 4s10-2 10-4V9" />
+        <path d="M6 16v7c0 2 4 4 10 4s10-2 10-4v-7" />
+      </svg>
+    )
+  return <CompassRose className={className} />
+}
+
+/** Údaje o ročníku (termín, místo, věk, cena). */
+export function SeaFacts({ facts, className = '' }: { facts: Fact[]; className?: string }) {
   if (!facts.length) return null
+
+  // Bez rámečků: kreslená ikonka, popisek kurzívou a hodnota
   return (
-    <dl className={`flex flex-wrap gap-3 ${className}`}>
-      {facts.map((fact, index) => (
-        <div
-          key={fact.key}
-          className={`rounded-2xl border border-dashed border-ochre-500/60 bg-olive-800/60 px-5 py-3 transition duration-300 hover:rotate-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}
-        >
-          <dt className="text-xs font-semibold tracking-wide text-sand-200 uppercase">{fact.label}</dt>
-          <dd className="font-display text-lg text-sand-50">{fact.value}</dd>
+    <dl className={`grid max-w-xl gap-x-8 gap-y-6 sm:grid-cols-2 ${className}`}>
+      {facts.map((fact) => (
+        <div key={fact.key} className="flex items-start gap-4">
+          <FactIcon label={fact.label} className="mt-1 size-9 shrink-0 text-ochre-500" />
+          <div>
+            <dt className="font-display text-base text-sand-200 italic">{fact.label}</dt>
+            <dd className="font-display text-xl text-sand-50">{fact.value}</dd>
+          </div>
         </div>
       ))}
     </dl>
@@ -148,27 +197,32 @@ export function SeaBand({
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
           <Reveal>{children}</Reveal>
           {(ship || image?.asset || below) && (
-            <Reveal delay={150} className={`relative mx-auto flex w-full max-w-xl flex-col gap-8 ${imageFirstOnMobile ? '-order-1 mt-6 lg:order-none lg:mt-0' : ''}`}>
+            <Reveal
+              delay={150}
+              className={`relative mx-auto flex w-full max-w-xl flex-col gap-8 ${imageFirstOnMobile ? '-order-1 mt-6 lg:order-none lg:mt-0' : ''}`}
+            >
               {ship ? (
                 <div className="relative mx-auto w-full max-w-md">
                   <SkullFlag className="absolute -top-6 right-4 size-16 rotate-6 text-ochre-500" />
                   <ShipSketch className="sketch-bob w-full text-sand-100" />
                 </div>
-              ) : image?.asset && (
-                <div className="relative">
-                  <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
-                  <div className="sketch-bob">
-                    <TiltCard>
-                      {href ? (
-                        <SmartLink href={href} aria-label={imageLabel ?? undefined} className="block rounded-lg">
-                          {poster}
-                        </SmartLink>
-                      ) : (
-                        poster
-                      )}
-                    </TiltCard>
+              ) : (
+                image?.asset && (
+                  <div className="relative">
+                    <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
+                    <div className="sketch-bob">
+                      <TiltCard>
+                        {href ? (
+                          <SmartLink href={href} aria-label={imageLabel ?? undefined} className="block rounded-lg">
+                            {poster}
+                          </SmartLink>
+                        ) : (
+                          poster
+                        )}
+                      </TiltCard>
+                    </div>
                   </div>
-                </div>
+                )
               )}
               {below}
             </Reveal>

@@ -63,7 +63,7 @@ export default async function CampPage() {
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {current.registrationOpen ? (
           <SmartLink href="/tabor/prihlaska" className={`${buttonStyles.light} text-lg`}>
-            Přihlásit dítě
+            Přihláška na tábor
           </SmartLink>
         ) : (
           data.closedTitle && <p className="rounded-full bg-sand-50/10 px-5 py-3 text-sand-100">{data.closedTitle}</p>
