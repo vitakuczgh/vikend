@@ -3533,6 +3533,23 @@
         "value": {
           "type": "object",
           "attributes": {
+            "look": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "union",
+                "of": [
+                  {
+                    "type": "string",
+                    "value": "forest"
+                  },
+                  {
+                    "type": "string",
+                    "value": "sea"
+                  }
+                ]
+              },
+              "optional": true
+            },
             "eyebrow": {
               "type": "objectAttribute",
               "value": {

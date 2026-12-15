@@ -45,7 +45,7 @@ export const HOME_QUERY = defineQuery(`
       image{ ${imageFields} }
     },
     highlight{
-      eyebrow, title, text,
+      look, eyebrow, title, text,
       facts[]{ _key, label, value },
       cta{ ${linkFields} },
       image{ ${imageFields} }

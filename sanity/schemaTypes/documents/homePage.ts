@@ -45,6 +45,21 @@ export const homePage = defineType({
       type: 'object',
       group: 'highlight',
       fields: [
+        defineField({
+          name: 'look',
+          title: 'Vzhled sekce',
+          description: 'Les: zelená sekce s fotkou pod údaji. Moře: noční moře s vlnami a plakátem vpravo (hodí se k vodnímu nebo pirátskému tématu).',
+          type: 'string',
+          options: {
+            list: [
+              { title: 'Les', value: 'forest' },
+              { title: 'Moře', value: 'sea' },
+            ],
+            layout: 'radio',
+            direction: 'horizontal',
+          },
+          initialValue: 'forest',
+        }),
         defineField({ name: 'eyebrow', title: 'Nadtitulek', type: 'string' }),
         defineField({ name: 'title', title: 'Nadpis (téma)', type: 'string' }),
         defineField({ name: 'text', title: 'Text', type: 'text', rows: 4 }),
