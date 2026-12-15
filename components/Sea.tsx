@@ -1,5 +1,11 @@
-// Mořské kresby pro sekci „Letošní tábor“ ve vzhledu Moře.
-// Čistě dekorativní (aria-hidden), barvu berou z currentColor.
+// Vzhled „Moře“ pro sekci letošního tábora (homepage i /tabor).
+// Kresby jsou čistě dekorativní (aria-hidden), barvu berou z currentColor.
+import type { ReactNode } from 'react'
+
+import { Fireflies } from './Doodles'
+import { Reveal } from './Reveal'
+import { SanityImage, type SanityImageValue } from './SanityImage'
+import { TiltCard } from './TiltCard'
 
 const stroke = {
   fill: 'none',
@@ -56,5 +62,68 @@ export function SkullFlag({ className = '' }: { className?: string }) {
       <path d="M35 24h.1M41 24h.1" strokeWidth={3.5} />
       <path d="M26 36l24 6M50 36l-24 6" />
     </svg>
+  )
+}
+
+/** Údaje (termín, cena…) na lehce nakřivo položených cedulkách. */
+export function SeaFacts({ facts, className = '' }: { facts: { key: string; label: string | null; value: string | null }[]; className?: string }) {
+  if (!facts.length) return null
+  return (
+    <dl className={`flex flex-wrap gap-3 ${className}`}>
+      {facts.map((fact, index) => (
+        <div
+          key={fact.key}
+          className={`rounded-2xl border border-dashed border-ochre-500/60 bg-olive-800/60 px-5 py-3 transition duration-300 hover:rotate-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}
+        >
+          <dt className="text-xs font-semibold tracking-wide text-sand-200 uppercase">{fact.label}</dt>
+          <dd className="font-display text-lg text-sand-50">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** Tmavá „noční moře“ sekce: vlny místo lesa, světlušky, kompas a houpající se obrázek (plakát) vpravo. */
+export function SeaBand({
+  labelledBy,
+  image,
+  children,
+  below,
+}: {
+  labelledBy: string
+  image: SanityImageValue | null | undefined
+  children: ReactNode
+  /** Obsah pod obrázkem v pravém sloupci (např. galerie) */
+  below?: ReactNode
+}) {
+  return (
+    <section aria-labelledby={labelledBy}>
+      <Waves className="text-olive-900" />
+      <div className="relative overflow-hidden bg-olive-900 text-sand-100">
+        <Fireflies />
+        <CompassRose className="sketch-spin absolute -top-16 -left-16 size-72 text-sand-50/5" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
+          <Reveal>{children}</Reveal>
+          {(image?.asset || below) && (
+            <Reveal delay={150} className="relative mx-auto flex w-full max-w-xl flex-col gap-8">
+              {image?.asset && (
+                <div className="relative">
+                  <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
+                  <div className="sketch-bob">
+                    <TiltCard>
+                      <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
+                        <SanityImage image={image} width={1100} sizes="(min-width: 1024px) 45vw, 90vw" className="w-full rounded-md" />
+                      </div>
+                    </TiltCard>
+                  </div>
+                </div>
+              )}
+              {below}
+            </Reveal>
+          )}
+        </div>
+        <Waves className="text-sand-50" />
+      </div>
+    </section>
   )
 }

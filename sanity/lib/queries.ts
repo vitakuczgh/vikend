@@ -48,6 +48,7 @@ export const HOME_QUERY = defineQuery(`
       look, eyebrow, title, text,
       facts[]{ _key, label, value },
       cta{ ${linkFields} },
+      registerCta{ ${linkFields} },
       image{ ${imageFields} }
     },
     pillars{
@@ -102,7 +103,7 @@ export const CAMP_PAGE_QUERY = defineQuery(`{
     packingNote
   },
   "current": *[_type == "campSeason"] | order(year desc)[0]{
-    year, theme, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,
+    year, theme, look, status, summary, description, startDate, endDate, place, ageRange, registrationOpen,
     pricing{ price, note },
     coverImage{ ${imageFields} },
     documents[]{ ${fileFields} },

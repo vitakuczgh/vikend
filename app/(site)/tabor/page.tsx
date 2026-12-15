@@ -10,6 +10,7 @@ import { Section } from '@/components/Section'
 import { SectionNav } from '@/components/SectionNav'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
 import { TeamGrid } from '@/components/TeamGrid'
+import { SeaBand, SeaFacts } from '@/components/Sea'
 import { Hills, Treeline } from '@/components/Treeline'
 import { toGalleryItems } from '@/lib/gallery'
 import { seasonFacts } from '@/lib/season'
@@ -47,57 +48,79 @@ export default async function CampPage() {
   const facts = current ? seasonFacts(current) : []
   const currentGallery = current ? toGalleryItems(current.gallery) : []
 
+  const currentText = current && (
+    <>
+      <p className="font-display text-xl text-ochre-100 italic sm:text-2xl">
+        {page.currentSection?.title} · {current.year}
+      </p>
+      <h2 id={`${ids.current}-title`} className="mt-2 text-4xl font-medium text-sand-50 sm:text-5xl">
+        {current.theme ?? `Tábor ${current.year}`}
+      </h2>
+      {page.currentSection?.text && <p className="mt-4 text-lg text-sand-200">{page.currentSection.text}</p>}
+      {current.summary && <p className="mt-5 max-w-xl text-lg leading-relaxed">{current.summary}</p>}
+      <RichText value={current.description} className="mt-5 max-w-xl text-sand-100" />
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        {current.registrationOpen ? (
+          <SmartLink href="/tabor/prihlaska" className={`${buttonStyles.light} text-lg`}>
+            Přihlásit dítě
+          </SmartLink>
+        ) : (
+          data.closedTitle && <p className="rounded-full bg-sand-50/10 px-5 py-3 text-sand-100">{data.closedTitle}</p>
+        )}
+      </div>
+
+      {!!current.documents?.length && (
+        <ul className="mt-10 space-y-2">
+          {current.documents.map((doc) => (
+            <li key={doc._key}>
+              <a
+                href={doc.url ? `${doc.url}?dl=` : undefined}
+                className="group flex items-center gap-3 rounded-2xl bg-sand-50/10 px-5 py-4 transition hover:bg-sand-50/20"
+              >
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-ochre-500 text-xs font-bold text-sand-50 uppercase">
+                  {doc.extension ?? 'pdf'}
+                </span>
+                <span className="flex-1 font-semibold text-sand-50">{doc.title}</span>
+                {doc.size && <span className="text-sm text-sand-200">{Math.round(doc.size / 1024)} kB</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+
   return (
     <>
       <PageHero hero={page.hero} />
       <SectionNav items={nav} />
 
-      {/* Letošní tábor */}
-      {current && (
+      {/* Letošní tábor: vzhled Moře (noční moře s plakátem) */}
+      {current && current.look === 'sea' && (
+        <div id={ids.current} className="scroll-mt-40">
+          <SeaBand
+            labelledBy={`${ids.current}-title`}
+            image={current.coverImage}
+            below={
+              !!currentGallery.length && (
+                <Gallery items={currentGallery} alt={`Tábor ${current.year}`} preview={4} className="grid-cols-2 sm:grid-cols-4" />
+              )
+            }
+          >
+            {currentText}
+            <SeaFacts className="mt-8" facts={facts.map((fact) => ({ key: fact.label, label: fact.label, value: fact.value }))} />
+          </SeaBand>
+        </div>
+      )}
+
+      {/* Letošní tábor: vzhled Les */}
+      {current && current.look !== 'sea' && (
         <div id={ids.current} className="scroll-mt-40">
           <Treeline seed={5} className="text-olive-700" />
           <section aria-labelledby={`${ids.current}-title`} className="bg-olive-700 text-sand-100">
             <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-              <Reveal>
-                <p className="font-display text-xl text-ochre-100 italic sm:text-2xl">
-                  {page.currentSection?.title} · {current.year}
-                </p>
-                <h2 id={`${ids.current}-title`} className="mt-2 text-4xl font-medium text-sand-50 sm:text-5xl">
-                  {current.theme ?? `Tábor ${current.year}`}
-                </h2>
-                {page.currentSection?.text && <p className="mt-4 text-lg text-sand-200">{page.currentSection.text}</p>}
-                {current.summary && <p className="mt-5 max-w-xl text-lg leading-relaxed">{current.summary}</p>}
-                <RichText value={current.description} className="mt-5 max-w-xl text-sand-100" />
-
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  {current.registrationOpen ? (
-                    <SmartLink href="/tabor/prihlaska" className={`${buttonStyles.light} text-lg`}>
-                      Přihlásit dítě
-                    </SmartLink>
-                  ) : (
-                    data.closedTitle && <p className="rounded-full bg-sand-50/10 px-5 py-3 text-sand-100">{data.closedTitle}</p>
-                  )}
-                </div>
-
-                {!!current.documents?.length && (
-                  <ul className="mt-10 space-y-2">
-                    {current.documents.map((doc) => (
-                      <li key={doc._key}>
-                        <a
-                          href={doc.url ? `${doc.url}?dl=` : undefined}
-                          className="group flex items-center gap-3 rounded-2xl bg-sand-50/10 px-5 py-4 transition hover:bg-sand-50/20"
-                        >
-                          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-ochre-500 text-xs font-bold text-sand-50 uppercase">
-                            {doc.extension ?? 'pdf'}
-                          </span>
-                          <span className="flex-1 font-semibold text-sand-50">{doc.title}</span>
-                          {doc.size && <span className="text-sm text-sand-200">{Math.round(doc.size / 1024)} kB</span>}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Reveal>
+              <Reveal>{currentText}</Reveal>
 
               <Reveal delay={150} className="flex flex-col gap-6">
                 {!!facts.length && (

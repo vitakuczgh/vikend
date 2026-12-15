@@ -81,6 +81,12 @@ export const homePage = defineType({
           ],
         }),
         defineField({ name: 'cta', title: 'Tlačítko', type: 'link' }),
+        defineField({
+          name: 'registerCta',
+          title: 'Tlačítko přihlášky',
+          description: 'Výrazné tlačítko vedle tlačítka výše, např. „Přihlásit se“ s odkazem /tabor/prihlaska. Když přihlášky nejsou otevřené, nechte prázdné.',
+          type: 'link',
+        }),
         defineField({ name: 'image', title: 'Obrázek', type: 'imageWithAlt' }),
       ],
     }),

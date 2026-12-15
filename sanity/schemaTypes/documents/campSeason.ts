@@ -111,6 +111,22 @@ export const campSeason = defineType({
 
     defineField({ name: 'summary', title: 'Krátký popis', type: 'text', rows: 3, group: 'content' }),
     defineField({ name: 'description', title: 'Popis tábora', type: 'blockContent', group: 'content' }),
+    defineField({
+      name: 'look',
+      title: 'Vzhled na webu',
+      description: 'Les: zelená sekce s fotkou. Moře: noční moře s vlnami a plakátem (hlavní obrázek) vpravo. Platí pro sekci letošního tábora na stránce Tábor.',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Les', value: 'forest' },
+          { title: 'Moře', value: 'sea' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'forest',
+      group: 'content',
+    }),
     defineField({ name: 'coverImage', title: 'Hlavní obrázek', type: 'imageWithAlt', group: 'content' }),
     defineField({
       name: 'documents',

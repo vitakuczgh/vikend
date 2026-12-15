@@ -6,7 +6,7 @@ import { Reveal } from '@/components/Reveal'
 import { SanityImage } from '@/components/SanityImage'
 import { DoodleField, HeroSketch } from '@/components/Sketches'
 import { SmartLink, buttonStyles } from '@/components/SmartLink'
-import { CompassRose, SkullFlag, Waves } from '@/components/Sea'
+import { SeaBand, SeaFacts } from '@/components/Sea'
 import { TiltCard } from '@/components/TiltCard'
 import { Hills, Treeline } from '@/components/Treeline'
 import { cachedSanity } from '@/sanity/lib/live'
@@ -311,53 +311,27 @@ type Highlight = NonNullable<NonNullable<HOME_QUERY_RESULT>['highlight']>
 /** Sekce „Letošní tábor“ ve vzhledu Moře: noční moře s vlnami, údaje na cedulkách, obrázek (plakát) vpravo. */
 function SeaHighlight({ highlight }: { highlight: Highlight }) {
   return (
-    <section aria-labelledby="highlight-title">
-      <Waves className="text-olive-900" />
-      <div className="relative overflow-hidden bg-olive-900 text-sand-100">
-        <Fireflies />
-        <CompassRose className="sketch-spin absolute -top-16 -left-16 size-72 text-sand-50/5" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
-          <Reveal>
-            {highlight.eyebrow && <Eyebrow className="text-ochre-100">{highlight.eyebrow}</Eyebrow>}
-            <h2 id="highlight-title" className="mt-2 text-4xl font-medium text-sand-50 sm:text-6xl">
-              {highlight.title}
-            </h2>
-            {highlight.text && <p className="mt-5 max-w-xl text-lg leading-relaxed text-sand-200">{highlight.text}</p>}
-            {!!highlight.facts?.length && (
-              <dl className="mt-8 flex flex-wrap gap-3">
-                {highlight.facts.map((fact, index) => (
-                  <div
-                    key={fact._key}
-                    className={`rounded-2xl border border-dashed border-ochre-500/60 bg-olive-800/60 px-5 py-3 transition duration-300 hover:rotate-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}
-                  >
-                    <dt className="text-xs font-semibold tracking-wide text-sand-200 uppercase">{fact.label}</dt>
-                    <dd className="font-display text-lg text-sand-50">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {highlight.cta?.href && (
-              <SmartLink href={highlight.cta.href} className={`${buttonStyles.light} mt-8`}>
-                {highlight.cta.label}
-                <Arrow />
-              </SmartLink>
-            )}
-          </Reveal>
-          {highlight.image?.asset && (
-            <Reveal delay={150} className="relative mx-auto w-full max-w-xl">
-              <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />
-              <div className="sketch-bob">
-                <TiltCard>
-                  <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
-                    <SanityImage image={highlight.image} width={1100} sizes="(min-width: 1024px) 45vw, 90vw" className="w-full rounded-md" />
-                  </div>
-                </TiltCard>
-              </div>
-            </Reveal>
-          )}
-        </div>
-        <Waves className="text-sand-50" />
+    <SeaBand labelledBy="highlight-title" image={highlight.image}>
+      {highlight.eyebrow && <Eyebrow className="text-ochre-100">{highlight.eyebrow}</Eyebrow>}
+      <h2 id="highlight-title" className="mt-2 text-4xl font-medium text-sand-50 sm:text-6xl">
+        {highlight.title}
+      </h2>
+      {highlight.text && <p className="mt-5 max-w-xl text-lg leading-relaxed text-sand-200">{highlight.text}</p>}
+      <SeaFacts className="mt-8" facts={(highlight.facts ?? []).map((fact) => ({ key: fact._key, label: fact.label, value: fact.value }))} />
+      <div className="mt-8 flex flex-wrap gap-3">
+        {highlight.registerCta?.href && (
+          <SmartLink href={highlight.registerCta.href} className={buttonStyles.primary}>
+            {highlight.registerCta.label}
+            <Arrow />
+          </SmartLink>
+        )}
+        {highlight.cta?.href && (
+          <SmartLink href={highlight.cta.href} className={highlight.registerCta?.href ? `${buttonStyles.outline} text-sand-50` : buttonStyles.light}>
+            {highlight.cta.label}
+            {!highlight.registerCta?.href && <Arrow />}
+          </SmartLink>
+        )}
       </div>
-    </section>
+    </SeaBand>
   )
 }
