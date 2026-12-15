@@ -92,6 +92,7 @@ export function SeaBand({
   below,
   href,
   imageLabel,
+  imageFirstOnMobile,
 }: {
   labelledBy: string
   image: SanityImageValue | null | undefined
@@ -102,6 +103,8 @@ export function SeaBand({
   href?: string | null
   /** Popisek odkazu na obrázku pro čtečky */
   imageLabel?: string | null
+  /** Na mobilu dát obrázek nad text */
+  imageFirstOnMobile?: boolean
 }) {
   const poster = image?.asset && (
     <div className="-rotate-2 rounded-lg bg-sand-50 p-2 shadow-[0_40px_70px_-25px_rgb(0_0_0/0.6)] transition duration-500 hover:rotate-0">
@@ -117,7 +120,7 @@ export function SeaBand({
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
           <Reveal>{children}</Reveal>
           {(image?.asset || below) && (
-            <Reveal delay={150} className="relative mx-auto flex w-full max-w-xl flex-col gap-8">
+            <Reveal delay={150} className={`relative mx-auto flex w-full max-w-xl flex-col gap-8 ${imageFirstOnMobile ? '-order-1 mt-6 lg:order-none lg:mt-0' : ''}`}>
               {image?.asset && (
                 <div className="relative">
                   <SkullFlag className="absolute -top-12 -right-2 z-10 size-20 rotate-6 text-ochre-500" />

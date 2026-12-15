@@ -311,7 +311,7 @@ type Highlight = NonNullable<NonNullable<HOME_QUERY_RESULT>['highlight']>
 /** Sekce „Letošní tábor“ ve vzhledu Moře: noční moře s vlnami, údaje na cedulkách, obrázek (plakát) vpravo. */
 function SeaHighlight({ highlight }: { highlight: Highlight }) {
   return (
-    <SeaBand labelledBy="highlight-title" image={highlight.image} href={highlight.cta?.href} imageLabel={highlight.cta?.label ?? highlight.title}>
+    <SeaBand labelledBy="highlight-title" image={highlight.image} href={highlight.cta?.href} imageLabel={highlight.cta?.label ?? highlight.title} imageFirstOnMobile>
       {highlight.eyebrow && <Eyebrow className="text-ochre-100">{highlight.eyebrow}</Eyebrow>}
       <h2 id="highlight-title" className="mt-2 text-4xl font-medium text-sand-50 sm:text-6xl">
         {highlight.title}
