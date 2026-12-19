@@ -127,9 +127,9 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
     : null
   const qr = payload ? await qrPng(payload) : null
 
-  // K potvrzení a připomínce táborové přihlášky se přikládá faktura (u částečné platby už ji rodič má)
+  // Faktura se posílá jen jednou, s potvrzením táborové přihlášky
   const invoice =
-    showPayment && kind !== 'partial' && registration._type === 'campRegistration'
+    showPayment && kind === 'confirmation' && registration._type === 'campRegistration'
       ? await invoicePdfFor(registrationId).catch((error) => {
           console.error(`Fakturu k ${registrationId} se nepodařilo vytvořit`, error)
           return null

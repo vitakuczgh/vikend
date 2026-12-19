@@ -295,7 +295,7 @@ export const siteSettings = defineType({
           type: 'text',
           rows: 12,
           initialValue:
-            'Dobrý den,\n\nvaše platba v pořádku dorazila, děkujeme! Celkem máte uhrazeno {zaplaceno} Kč, takže je vše zaplaceno a přihláška je závazná.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nInformace před odjezdem vám pošleme v dostatečném předstihu. Kdybyste mezitím cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
+            'Dobrý den,\n\nvaše platba v pořádku dorazila, děkujeme! Celkem máte uhrazeno {zaplaceno} Kč, takže je vše zaplaceno a přihláška je závazná.\n\nFaktura, kterou jsme vám poslali s potvrzením přihlášky, je tím uhrazená. Už ji prosím neplaťte.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nInformace před odjezdem vám pošleme v dostatečném předstihu. Kdybyste mezitím cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
         }),
       ],
     }),
@@ -303,7 +303,7 @@ export const siteSettings = defineType({
       name: 'paymentReminder',
       title: 'Připomínka platby (e-mail)',
       description:
-        'Odešle se tlačítkem „Připomenout“ v přehledu přihlášek. Pod text se přidají platební údaje, QR kód a faktura v příloze. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
+        'Odešle se tlačítkem „Připomenout“ v přehledu přihlášek. Pod text se přidají platební údaje a QR kód na zbývající částku (faktura se znovu neposílá). Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
