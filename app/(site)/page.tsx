@@ -5,7 +5,7 @@ import { Fireflies, Squiggle, Swirl } from '@/components/Doodles'
 import { Reveal } from '@/components/Reveal'
 import { SanityImage } from '@/components/SanityImage'
 import { DoodleField, HeroSketch } from '@/components/Sketches'
-import { SmartLink, buttonStyles } from '@/components/SmartLink'
+import { CtaLink, SmartLink, buttonStyles } from '@/components/SmartLink'
 import { SeaBand, SeaFacts } from '@/components/Sea'
 import { TiltCard } from '@/components/TiltCard'
 import { Hills, Treeline } from '@/components/Treeline'
@@ -29,6 +29,8 @@ export default async function HomePage() {
     cachedSanity({ query: SETTINGS_QUERY, perspective: 'published', stega: false }),
   ])
 
+  // Text místo tlačítek na přihlášku, když jsou přihlášky zavřené
+  const closed = settings?.registrationClosed
   const hero = home?.hero
   const highlight = home?.highlight
   const pillars = home?.pillars
@@ -58,10 +60,10 @@ export default async function HomePage() {
               )}
               <div className="mt-9 flex flex-wrap gap-3">
                 {hero.primaryCta?.href && (
-                  <SmartLink href={hero.primaryCta.href} className={buttonStyles.primary}>
+                  <CtaLink href={hero.primaryCta.href} closed={closed} className={buttonStyles.primary} disabledClassName="text-olive-900">
                     {hero.primaryCta.label}
                     <Arrow />
-                  </SmartLink>
+                  </CtaLink>
                 )}
                 {hero.secondaryCta?.href && (
                   <SmartLink href={hero.secondaryCta.href} className={`${buttonStyles.outline} text-olive-800`}>
@@ -95,7 +97,7 @@ export default async function HomePage() {
 
       {/* Letošní tábor */}
       {highlight?.title && highlight.look === 'sea' ? (
-        <SeaHighlight highlight={highlight} />
+        <SeaHighlight highlight={highlight} closed={closed} />
       ) : highlight?.title && (
         <section aria-labelledby="highlight-title">
           <Treeline seed={3} className="text-olive-700" />
@@ -273,10 +275,10 @@ export default async function HomePage() {
               <p className="relative mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-sand-200">{closing.text}</p>
             )}
             {closing.cta?.href && (
-              <SmartLink href={closing.cta.href} className={`${buttonStyles.primary} relative mt-8`}>
+              <CtaLink href={closing.cta.href} closed={closed} className={`${buttonStyles.primary} relative mt-8`} disabledClassName="relative mt-8">
                 {closing.cta.label}
                 <Arrow />
-              </SmartLink>
+              </CtaLink>
             )}
           </Reveal>
         </section>
@@ -309,7 +311,7 @@ function Arrow() {
 type Highlight = NonNullable<NonNullable<HOME_QUERY_RESULT>['highlight']>
 
 /** Sekce „Letošní tábor“ ve vzhledu Moře: noční moře s vlnami, údaje na cedulkách, obrázek (plakát) vpravo. */
-function SeaHighlight({ highlight }: { highlight: Highlight }) {
+function SeaHighlight({ highlight, closed }: { highlight: Highlight; closed?: string | null }) {
   return (
     <SeaBand labelledBy="highlight-title" image={highlight.image} href={highlight.cta?.href} imageLabel={highlight.cta?.label ?? highlight.title} imageFirstOnMobile>
       {highlight.eyebrow && <Eyebrow className="text-ochre-100">{highlight.eyebrow}</Eyebrow>}
@@ -320,10 +322,10 @@ function SeaHighlight({ highlight }: { highlight: Highlight }) {
       <SeaFacts className="mt-8" facts={(highlight.facts ?? []).map((fact) => ({ key: fact._key, label: fact.label, value: fact.value }))} />
       <div className="mt-8 flex flex-wrap gap-3">
         {highlight.registerCta?.href && (
-          <SmartLink href={highlight.registerCta.href} className={buttonStyles.primary}>
+          <CtaLink href={highlight.registerCta.href} closed={closed} className={buttonStyles.primary}>
             {highlight.registerCta.label}
             <Arrow />
-          </SmartLink>
+          </CtaLink>
         )}
         {highlight.cta?.href && (
           <SmartLink href={highlight.cta.href} className={highlight.registerCta?.href ? `${buttonStyles.outline} text-sand-50` : buttonStyles.light}>

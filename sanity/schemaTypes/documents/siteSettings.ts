@@ -211,8 +211,9 @@ export const siteSettings = defineType({
         defineField({
           name: 'closedTitle',
           title: 'Nadpis, když přihlášky nejsou otevřené',
+          description: 'Ukáže se i na webu místo tlačítek, která vedou na přihlášku.',
           type: 'string',
-          initialValue: 'Přihlášky zatím nepřijímáme',
+          initialValue: 'Přihlášky zatím nejsou otevřené',
         }),
         defineField({
           name: 'closedText',

@@ -30,21 +30,6 @@ export default async function CampRegistrationPage() {
       <section className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
         <h1 className="text-4xl font-medium text-olive-900 sm:text-5xl">{form?.closedTitle}</h1>
         {form?.closedText && <p className="mt-5 text-lg leading-relaxed text-ink-soft">{form.closedText}</p>}
-        {(settings?.contactEmail || settings?.contactPhone) && (
-          <p className="mt-8 text-ink-soft">
-            {settings.contactEmail && (
-              <a href={`mailto:${settings.contactEmail}`} className="font-semibold text-olive-800 underline underline-offset-4">
-                {settings.contactEmail}
-              </a>
-            )}
-            {settings.contactEmail && settings.contactPhone && ' · '}
-            {settings.contactPhone && (
-              <a href={`tel:${settings.contactPhone.replace(/\s/g, '')}`} className="font-semibold text-olive-800">
-                {settings.contactPhone}
-              </a>
-            )}
-          </p>
-        )}
       </section>
     )
   }

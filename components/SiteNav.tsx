@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 
-import { SmartLink, buttonStyles } from './SmartLink'
+import { CtaLink, REGISTRATION_HREF, SmartLink, buttonStyles } from './SmartLink'
 
 type NavLink = {
   _key: string
@@ -15,6 +15,8 @@ type NavLink = {
 type Props = {
   links: NavLink[]
   cta: { label: string | null; href: string | null } | null
+  /** Text, když jsou přihlášky zavřené (jinak null) */
+  closed: string | null
 }
 
 function isActive(pathname: string, href: string | null) {
@@ -22,7 +24,7 @@ function isActive(pathname: string, href: string | null) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function SiteNav({ links, cta }: Props) {
+export function SiteNav({ links, cta, closed }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
@@ -75,11 +77,18 @@ export function SiteNav({ links, cta }: Props) {
             </SmartLink>
           ),
         )}
-        {cta?.href && (
-          <SmartLink href={cta.href} className={`${buttonStyles.primary} ml-3 py-2.5`}>
-            {cta.label}
-          </SmartLink>
-        )}
+        {cta?.href &&
+          (closed && cta.href === REGISTRATION_HREF ? (
+            // V hlavičce je málo místa: zůstane krátký popisek, celý text je v nápovědě
+            <span title={closed} className={`${buttonStyles.disabled} ml-3`}>
+              {cta.label}
+              <span className="sr-only">: {closed}</span>
+            </span>
+          ) : (
+            <SmartLink href={cta.href} className={`${buttonStyles.primary} ml-3 py-2.5`}>
+              {cta.label}
+            </SmartLink>
+          ))}
       </nav>
 
       <button
@@ -131,9 +140,9 @@ export function SiteNav({ links, cta }: Props) {
             </div>
           ))}
           {cta?.href && (
-            <SmartLink href={cta.href} onClick={close} className={`${buttonStyles.primary} mt-6 text-lg`}>
+            <CtaLink href={cta.href} closed={closed} onClick={close} className={`${buttonStyles.primary} mt-6 text-lg`} disabledClassName="mt-6">
               {cta.label}
-            </SmartLink>
+            </CtaLink>
           )}
         </nav>
       </div>

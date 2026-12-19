@@ -32,7 +32,12 @@ export const SETTINGS_QUERY = defineQuery(`
     footerText,
     footerContactHeading,
     footerLinksHeading,
-    footerNavigation[]{ _key, ${linkFields} }
+    footerNavigation[]{ _key, ${linkFields} },
+    // Text místo tlačítek na přihlášku, když není otevřený žádný ročník (jinak null)
+    "registrationClosed": select(
+      count(*[_type == "campSeason" && registrationOpen == true]) == 0 =>
+        coalesce(registrationForm.closedTitle, "Přihlášky zatím nejsou otevřené")
+    )
   }
 `)
 
@@ -78,9 +83,7 @@ export const CAMP_REGISTRATION_PAGE_QUERY = defineQuery(`{
   },
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
     registrationForm,
-    "bankAccount": organization.bankAccount,
-    "contactEmail": contact.email,
-    "contactPhone": contact.phone
+    "bankAccount": organization.bankAccount
   }
 }`)
 

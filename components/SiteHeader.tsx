@@ -29,7 +29,7 @@ export function SiteHeader({ settings }: { settings: SETTINGS_QUERY_RESULT }) {
             )}
           </span>
         </Link>
-        <SiteNav links={settings?.mainNavigation ?? []} cta={settings?.headerCta ?? null} />
+        <SiteNav links={settings?.mainNavigation ?? []} cta={settings?.headerCta ?? null} closed={settings?.registrationClosed ?? null} />
       </div>
     </header>
   )
