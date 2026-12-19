@@ -262,21 +262,21 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
-      name: 'waitlistEmail',
-      title: 'E-mail pro náhradníky',
+      name: 'partialPaymentEmail',
+      title: 'E-mail po přijetí části platby',
       description:
-        'Odejde automaticky místo předchozího e-mailu, když je kapacita tábora už plná. Platební údaje se nepřidávají. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
+        'Odejde automaticky, když banka ohlásí platbu, ale ještě není zaplaceno vše. Pod text se přidají platební údaje a QR kód na zbývající částku. Navíc značka {zaplaceno}. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
-        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Jste mezi náhradníky: {akce}' }),
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Přijali jsme část platby: {akce}' }),
         defineField({
           name: 'body',
           title: 'Text',
           type: 'text',
           rows: 12,
           initialValue:
-            'Dobrý den,\n\nděkujeme za přihlášku. Kapacita je bohužel už naplněná, proto jsme ji zařadili mezi náhradníky.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\n\nZatím prosím nic neplaťte. Jakmile se uvolní místo, ozveme se vám a pošleme platební údaje.\n\nPokud už o místo nemáte zájem nebo se chcete na něco zeptat, stačí odpovědět na tento e-mail.\n\nDěkujeme za trpělivost!\n{podpis}',
+            'Dobrý den,\n\ndorazila nám část platby za přihlášku, děkujeme! Zatím máte uhrazeno {zaplaceno} Kč a zbývá doplatit {castka} Kč.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\n\nÚdaje k doplacení najdete níže. QR kód už počítá jen se zbývající částkou a variabilní symbol zůstává stejný.\n\nJakmile dorazí i zbytek, pošleme vám potvrzení. Kdybyste cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nDěkujeme!\n{podpis}',
         }),
       ],
     }),
@@ -288,14 +288,14 @@ export const siteSettings = defineType({
       type: 'object',
       group: 'registrations',
       fields: [
-        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Platba přijata: {akce}' }),
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Vše zaplaceno: {akce}' }),
         defineField({
           name: 'body',
           title: 'Text',
           type: 'text',
           rows: 12,
           initialValue:
-            'Dobrý den,\n\nvaše platba {zaplaceno} Kč v pořádku dorazila, děkujeme! Přihláška je tím závazná a máte vše zaplaceno.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nInformace před odjezdem vám pošleme v dostatečném předstihu. Kdybyste mezitím cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
+            'Dobrý den,\n\nvaše platba v pořádku dorazila, děkujeme! Celkem máte uhrazeno {zaplaceno} Kč, takže je vše zaplaceno a přihláška je závazná.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nInformace před odjezdem vám pošleme v dostatečném předstihu. Kdybyste mezitím cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
         }),
       ],
     }),

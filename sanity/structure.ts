@@ -2,7 +2,6 @@ import {
   CalendarIcon,
   CheckmarkCircleIcon,
   ClipboardIcon,
-  ClockIcon,
   CogIcon,
   EarthGlobeIcon,
   EnvelopeIcon,
@@ -90,14 +89,6 @@ function registrationsFor(
         filter: `${base} && ${notCancelled} && payment.status == "paid"`,
         icon: CheckmarkCircleIcon,
         ordering: byName,
-      }),
-      filtered(S, {
-        ...common,
-        id: `${refId}-waitlist`,
-        title: 'Náhradníci',
-        filter: `${base} && status == "waitlist"`,
-        icon: ClockIcon,
-        ordering: newest,
       }),
       filtered(S, {
         ...common,

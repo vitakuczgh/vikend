@@ -10,7 +10,6 @@ export const paymentStatuses = [
 export const registrationStatuses = [
   { title: 'Nová', value: 'new' },
   { title: 'Potvrzená', value: 'confirmed' },
-  { title: 'Náhradník', value: 'waitlist' },
   { title: 'Zrušená', value: 'cancelled' },
 ]
 

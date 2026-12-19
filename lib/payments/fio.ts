@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { sendRegistrationEmail, emailConfigured } from '@/lib/email/registrationEmails'
+import { sendRegistrationEmail, emailConfigured, type RegistrationEmailKind } from '@/lib/email/registrationEmails'
 import { writeClient } from '@/sanity/lib/writeClient'
 
 // Párování příchozích plateb z Fio banky s přihláškami podle variabilního symbolu.
@@ -133,7 +133,7 @@ export async function processIncomingPayments(payments: IncomingPayment[]): Prom
     }`)
 
   let markedPaid = 0
-  const newlyPaid: string[] = []
+  const receipts: { id: string; kind: RegistrationEmailKind }[] = []
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date())
   for (const registration of registrations) {
     const due = registration.payment?.amountDue ?? registration.dueFallback ?? 0
@@ -153,16 +153,18 @@ export async function processIncomingPayments(payments: IncomingPayment[]): Prom
       .commit()
     if (status === 'paid' && registration.payment?.status !== 'paid') {
       markedPaid++
-      if (!registration.payment?.receiptSentAt) newlyPaid.push(registration._id)
+      if (!registration.payment?.receiptSentAt) receipts.push({ id: registration._id, kind: 'received' })
+    } else if (status === 'partial' && paid > before) {
+      receipts.push({ id: registration._id, kind: 'partial' })
     }
   }
 
-  // Potvrzení platby rodičům
+  // Potvrzení platby rodičům (celé, nebo jen části s údaji k doplacení)
   let receiptsSent = 0
   if (emailConfigured()) {
-    for (const [index, id] of newlyPaid.entries()) {
+    for (const [index, { id, kind }] of receipts.entries()) {
       if (index) await new Promise((resolve) => setTimeout(resolve, 600))
-      const result = await sendRegistrationEmail('received', id)
+      const result = await sendRegistrationEmail(kind, id)
       if (result.ok) receiptsSent++
       else console.error('Potvrzení platby neodešlo', id, result.error)
     }

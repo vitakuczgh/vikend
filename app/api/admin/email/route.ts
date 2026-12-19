@@ -2,10 +2,9 @@ import { emailConfigured, sendRegistrationEmail, type RegistrationEmailKind } fr
 import { verifyStudioUser } from '@/lib/studioAuth'
 
 // Ruční odeslání jednoho e-mailu k přihlášce (např. ukázka nebo potvrzení, které nedorazilo).
-// Tělo: { id: string, kind: 'confirmation' | 'reminder' | 'received' }. Smí jen přihlášený člen projektu.
-// Náhradníkovi odejde místo potvrzení text pro náhradníky.
+// Tělo: { id: string, kind: 'confirmation' | 'reminder' | 'partial' | 'received' }. Smí jen přihlášený člen projektu.
 
-const kinds: RegistrationEmailKind[] = ['confirmation', 'reminder', 'received']
+const kinds: RegistrationEmailKind[] = ['confirmation', 'reminder', 'partial', 'received']
 
 export async function POST(request: Request) {
   const user = await verifyStudioUser(request)

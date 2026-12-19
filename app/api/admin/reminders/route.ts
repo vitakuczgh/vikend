@@ -19,10 +19,10 @@ export async function POST(request: Request) {
   const ids = Array.isArray(body?.ids) ? body.ids.filter((id): id is string => typeof id === 'string').slice(0, 200) : []
   if (!ids.length) return Response.json({ error: 'Chybí přihlášky' }, { status: 400 })
 
-  // Připomínat jen nezaplacené přihlášky s e-mailem (ne zrušené a náhradníky)
+  // Připomínat jen nezaplacené a nezrušené přihlášky s e-mailem
   const eligible = await writeClient.fetch<string[]>(
     `*[_id in $ids && _type in ["campRegistration", "adultRegistration"] && defined(email)
-      && !(status in ["cancelled", "waitlist"]) && !(payment.status in ["paid", "refunded"])]._id`,
+      && status != "cancelled" && !(payment.status in ["paid", "refunded"])]._id`,
     { ids },
   )
 

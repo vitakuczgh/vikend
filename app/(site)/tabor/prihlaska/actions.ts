@@ -19,7 +19,6 @@ export type RegistrationState =
       name: string
       amount: number | null
       variableSymbol: string
-      waitlist: boolean
       iban: string | null
       qr: string | null
       emailSent: boolean
@@ -129,7 +128,10 @@ export async function submitCampRegistration(
     return { status: 'error', message: 'Přihlášky na tábor jsou momentálně uzavřené.', errors: {}, values }
   }
 
-  const waitlist = Boolean(season.capacity && season.taken >= season.capacity)
+  if (season.capacity && season.taken >= season.capacity) {
+    return { status: 'error', message: 'Je nám líto, kapacita tábora je už naplněná. Další přihlášky bohužel nepřijímáme.', errors: {}, values }
+  }
+
   const amount = priceFor(season)
   const variableSymbol = await nextVariableSymbol(season)
   const firstName = text(form, 'firstName')
@@ -141,7 +143,7 @@ export async function submitCampRegistration(
       _id: registrationId,
       _type: 'campRegistration',
       season: { _type: 'reference', _ref: season._id },
-      status: waitlist ? 'waitlist' : 'new',
+      status: 'new',
       firstName,
       lastName,
       birthDate,
@@ -174,8 +176,8 @@ export async function submitCampRegistration(
         amountPaid: 0,
         variableSymbol,
         reminderCount: 0,
-        // Faktura (číslo = variabilní symbol) se vystavuje hned, náhradníkům až po posunutí
-        ...(!waitlist && amount ? invoiceDates(season.invoiceDueDays) : {}),
+        // Faktura (číslo = variabilní symbol) se vystavuje hned
+        ...(amount ? invoiceDates(season.invoiceDueDays) : {}),
       },
       submittedAt: new Date().toISOString(),
     })
@@ -198,9 +200,9 @@ export async function submitCampRegistration(
     })
   }
 
-  // QR Platba pro obrazovku po odeslání (náhradníci zatím neplatí)
+  // QR Platba pro obrazovku po odeslání
   const payload =
-    !waitlist && amount && season.bankAccount
+    amount && season.bankAccount
       ? spdPayload({ account: season.bankAccount, amount, variableSymbol, message: `Tabor ${season.year} ${firstName} ${lastName}` })
       : null
 
@@ -209,7 +211,6 @@ export async function submitCampRegistration(
     name: `${firstName} ${lastName}`,
     amount,
     variableSymbol,
-    waitlist,
     iban: season.bankAccount ? czechAccountToIban(season.bankAccount) : null,
     qr: payload ? await qrSvg(payload) : null,
     emailSent: sendEmail,

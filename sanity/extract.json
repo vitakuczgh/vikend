@@ -949,10 +949,6 @@
             },
             {
               "type": "string",
-              "value": "waitlist"
-            },
-            {
-              "type": "string",
               "value": "cancelled"
             }
           ]
@@ -1925,10 +1921,6 @@
             {
               "type": "string",
               "value": "confirmed"
-            },
-            {
-              "type": "string",
-              "value": "waitlist"
             },
             {
               "type": "string",
@@ -4445,7 +4437,7 @@
         },
         "optional": true
       },
-      "waitlistEmail": {
+      "partialPaymentEmail": {
         "type": "objectAttribute",
         "value": {
           "type": "object",

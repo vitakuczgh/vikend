@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const invoice = await invoicePdfFor(id)
   if (!invoice) {
     return Response.json(
-      { error: 'K této přihlášce nejde vystavit fakturu (náhradník, zrušená, nebo chybí částka či variabilní symbol).' },
+      { error: 'K této přihlášce nejde vystavit fakturu (zrušená, nebo chybí částka či variabilní symbol).' },
       { status: 422 },
     )
   }

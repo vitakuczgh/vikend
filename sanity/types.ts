@@ -171,7 +171,7 @@ export type AdultRegistration = {
   _updatedAt: string;
   _rev: string;
   event: AdultEventReference;
-  status: "new" | "confirmed" | "waitlist" | "cancelled";
+  status: "new" | "confirmed" | "cancelled";
   firstName: string;
   lastName: string;
   email: string;
@@ -319,7 +319,7 @@ export type CampRegistration = {
   _updatedAt: string;
   _rev: string;
   season: CampSeasonReference;
-  status: "new" | "confirmed" | "waitlist" | "cancelled";
+  status: "new" | "confirmed" | "cancelled";
   firstName: string;
   lastName: string;
   birthDate: string;
@@ -706,7 +706,7 @@ export type SiteSettings = {
     subject?: string;
     body?: string;
   };
-  waitlistEmail?: {
+  partialPaymentEmail?: {
     subject?: string;
     body?: string;
   };

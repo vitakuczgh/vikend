@@ -41,29 +41,21 @@ export function RegistrationForm(props: Props) {
       <div ref={top} className="scroll-mt-28 rounded-[2rem] bg-olive-700 p-8 text-sand-50 sm:p-12">
         <h2 className="text-3xl font-medium sm:text-4xl">{props.successTitle}</h2>
         {props.successText && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-sand-100">{props.successText}</p>}
-        {state.waitlist && (
-          <p className="mt-4 max-w-2xl rounded-2xl bg-sand-50/10 p-4 text-sand-100">
-            Kapacita tábora je už naplněná, přihlášku <strong>{state.name}</strong> jsme proto zařadili mezi náhradníky.
-            Ozveme se, jakmile se uvolní místo. Zatím prosím neplaťte.
-          </p>
-        )}
-        {!state.waitlist && (
-          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-stretch">
-            <dl className="grid flex-1 gap-px overflow-hidden rounded-3xl bg-sand-50/20 sm:grid-cols-2">
-              <PaymentFact label="Částka" value={state.amount ? `${state.amount.toLocaleString('cs-CZ')} Kč` : 'dle domluvy'} />
-              <PaymentFact label="Variabilní symbol" value={state.variableSymbol} />
-              <PaymentFact label="Číslo účtu" value={props.bankAccount ?? '–'} />
-              {state.iban && <PaymentFact label="IBAN" value={state.iban.replace(/(.{4})/g, '$1 ').trim()} small />}
-            </dl>
-            {state.qr && (
-              <figure className="flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl bg-sand-50 p-4 text-olive-900">
-                {/* SVG s QR kódem generuje náš server (knihovna qrcode), ne uživatel */}
-                <div className="size-44 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: state.qr }} />
-                <figcaption className="text-sm font-semibold">Naskenujte v mobilním bankovnictví</figcaption>
-              </figure>
-            )}
-          </div>
-        )}
+        <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-stretch">
+          <dl className="grid flex-1 gap-px overflow-hidden rounded-3xl bg-sand-50/20 sm:grid-cols-2">
+            <PaymentFact label="Částka" value={state.amount ? `${state.amount.toLocaleString('cs-CZ')} Kč` : 'dle domluvy'} />
+            <PaymentFact label="Variabilní symbol" value={state.variableSymbol} />
+            <PaymentFact label="Číslo účtu" value={props.bankAccount ?? '–'} />
+            {state.iban && <PaymentFact label="IBAN" value={state.iban.replace(/(.{4})/g, '$1 ').trim()} small />}
+          </dl>
+          {state.qr && (
+            <figure className="flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl bg-sand-50 p-4 text-olive-900">
+              {/* SVG s QR kódem generuje náš server (knihovna qrcode), ne uživatel */}
+              <div className="size-44 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: state.qr }} />
+              <figcaption className="text-sm font-semibold">Naskenujte v mobilním bankovnictví</figcaption>
+            </figure>
+          )}
+        </div>
         {state.emailSent && (
           <p className="mt-6 text-sand-200">Platební údaje jsme vám poslali i e-mailem.</p>
         )}

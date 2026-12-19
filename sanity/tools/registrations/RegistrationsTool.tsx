@@ -440,7 +440,7 @@ export function RegistrationsTool() {
     })
   }
 
-  const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.status !== 'waitlist' && item.email)
+  const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.email)
 
   async function remindAllUnpaid() {
     setConfirmBulk(false)
@@ -710,7 +710,7 @@ export function RegistrationsTool() {
                         </td>
                         <td style={{ ...cell(), textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <Flex gap={2} justify="flex-end">
-                          {item._type === 'campRegistration' && !isCancelled(item) && item.status !== 'waitlist' && (
+                          {item._type === 'campRegistration' && !isCancelled(item) && (
                             <Button
                               icon={DocumentPdfIcon}
                               mode="ghost"

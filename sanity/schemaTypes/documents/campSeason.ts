@@ -87,7 +87,7 @@ export const campSeason = defineType({
     defineField({
       name: 'capacity',
       title: 'Kapacita (dětí)',
-      description: 'Po naplnění se další přihlášky uloží jako náhradníci.',
+      description: 'Po naplnění už formulář další přihlášku nepřijme. Prázdné = bez omezení.',
       type: 'number',
       group: 'registration',
     }),

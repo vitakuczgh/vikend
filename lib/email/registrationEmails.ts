@@ -10,7 +10,7 @@ import { invoicePdfFor } from '../invoice/invoice'
 import { czechAccountToIban, qrPng, spdPayload } from '../payments/qr'
 import { renderEmail } from './template'
 
-export type RegistrationEmailKind = 'confirmation' | 'reminder' | 'received'
+export type RegistrationEmailKind = 'confirmation' | 'reminder' | 'partial' | 'received'
 
 type RegistrationData = {
   _id: string
@@ -29,7 +29,7 @@ type SettingsData = {
   contact: { person?: string; email?: string; phone?: string } | null
   logo: { asset?: { _ref: string } } | null
   confirmationEmail: { subject?: string; body?: string } | null
-  waitlistEmail: { subject?: string; body?: string } | null
+  partialPaymentEmail: { subject?: string; body?: string } | null
   paymentReceivedEmail: { subject?: string; body?: string } | null
   paymentReminder: { subject?: string; body?: string } | null
 }
@@ -47,19 +47,19 @@ const REGISTRATION_QUERY = `*[_id == $id][0]{
 }`
 
 const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
-  title, logo, contact, confirmationEmail, waitlistEmail, paymentReceivedEmail, paymentReminder,
+  title, logo, contact, confirmationEmail, partialPaymentEmail, paymentReceivedEmail, paymentReminder,
   "bankAccount": organization.bankAccount
 }`
 
 // Výchozí texty pro případ, že je ve Studiu někdo smaže
-const fallback: Record<RegistrationEmailKind | 'waitlist', { subject: string; body: string }> = {
+const fallback: Record<RegistrationEmailKind, { subject: string; body: string }> = {
   confirmation: {
     subject: 'Přihláška přijata: {akce}',
     body: 'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Prosíme o úhradu na účet níže.\n\n{podpis}',
   },
-  waitlist: {
-    subject: 'Jste mezi náhradníky: {akce}',
-    body: 'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Kapacita je už naplněná, zařadili jsme ji mezi náhradníky. Zatím prosím nic neplaťte, ozveme se, jakmile se uvolní místo.\n\n{podpis}',
+  partial: {
+    subject: 'Přijali jsme část platby: {akce}',
+    body: 'Dobrý den,\n\npřijali jsme část platby za přihlášku na {akce} pro {jmeno}. Zbývá doplatit {castka} Kč.\n\n{podpis}',
   },
   reminder: {
     subject: 'Připomínka platby: {akce}',
@@ -78,7 +78,7 @@ const fill = (template: string, values: Record<string, string>) =>
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
 
 /**
- * Odešle e-mail k přihlášce (potvrzení, připomínku nebo potvrzení platby) a zapíše do přihlášky,
+ * Odešle e-mail k přihlášce (potvrzení, připomínku, přijetí části platby nebo celé platby) a zapíše do přihlášky,
  * kdy byl odeslán. Data si vždy načte znovu ze Sanity – volající posílá jen ID přihlášky.
  */
 export async function sendRegistrationEmail(kind: RegistrationEmailKind, registrationId: string) {
@@ -111,29 +111,25 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
     podpis: settings?.contact?.person ?? settings?.title ?? '',
   }
 
-  // Náhradník dostane po přihlášení vlastní text a zatím nic neplatí
-  const waitlisted = registration.status === 'waitlist'
-  const template = kind === 'confirmation' && waitlisted ? 'waitlist' : kind
-
   const texts = {
     confirmation: settings?.confirmationEmail,
-    waitlist: settings?.waitlistEmail,
+    partial: settings?.partialPaymentEmail,
     reminder: settings?.paymentReminder,
     received: settings?.paymentReceivedEmail,
-  }[template]
-  const subject = fill(texts?.subject || fallback[template].subject, values)
-  const body = fill(texts?.body || fallback[template].body, values)
+  }[kind]
+  const subject = fill(texts?.subject || fallback[kind].subject, values)
+  const body = fill(texts?.body || fallback[kind].body, values)
 
   // Platební údaje + QR kód jen tam, kde se ještě má platit
-  const showPayment = kind !== 'received' && !waitlisted && remaining > 0 && account
+  const showPayment = kind !== 'received' && remaining > 0 && account
   const payload = showPayment
     ? spdPayload({ account, amount: remaining, variableSymbol: vs, message: `${eventLabel.split(' „')[0]} ${name}` })
     : null
   const qr = payload ? await qrPng(payload) : null
 
-  // K potvrzení a připomínce táborové přihlášky se přikládá faktura
+  // K potvrzení a připomínce táborové přihlášky se přikládá faktura (u částečné platby už ji rodič má)
   const invoice =
-    showPayment && registration._type === 'campRegistration'
+    showPayment && kind !== 'partial' && registration._type === 'campRegistration'
       ? await invoicePdfFor(registrationId).catch((error) => {
           console.error(`Fakturu k ${registrationId} se nepodařilo vytvořit`, error)
           return null
@@ -174,10 +170,14 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
         ...(invoice ? [{ filename: invoice.fileName, content: Buffer.from(invoice.pdf), contentType: 'application/pdf' }] : []),
       ] : undefined,
     },
-    // Potvrzení se nikdy nepošle dvakrát; připomínky nejvýš jednou za minutu
+    // Potvrzení se nikdy nepošle dvakrát, částečná platba jednou pro každou výši; připomínky nejvýš jednou za minutu
     {
       idempotencyKey:
-        kind === 'reminder' ? `reminder-${registrationId}-${Math.floor(Date.now() / 60_000)}` : `${kind}-${registrationId}`,
+        kind === 'reminder'
+          ? `reminder-${registrationId}-${Math.floor(Date.now() / 60_000)}`
+          : kind === 'partial'
+            ? `partial-${registrationId}-${paid}`
+            : `${kind}-${registrationId}`,
     },
   )
   if (error) {

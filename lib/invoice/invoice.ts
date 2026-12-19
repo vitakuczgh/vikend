@@ -67,18 +67,18 @@ export function invoiceDates(dueDays: number | null | undefined) {
   return { invoiceIssuedAt: issued, invoiceDueAt: addDays(issued, dueDays && dueDays > 0 ? dueDays : 5) }
 }
 
-/** Fakturu lze vystavit jen k platné přihlášce s částkou a variabilním symbolem (ne náhradníkům). */
+/** Fakturu lze vystavit jen k platné přihlášce s částkou a variabilním symbolem. */
 export function canInvoice(data: InvoiceData | null): data is InvoiceData {
   return Boolean(
     data &&
-      !['waitlist', 'cancelled'].includes(data.status ?? '') &&
+      data.status !== 'cancelled' &&
       (data.payment?.amountDue ?? 0) > 0 &&
       data.payment?.variableSymbol,
   )
 }
 
 /**
- * Načte přihlášku pro fakturu. Pokud ještě nemá datum vystavení (např. náhradník, který se posunul),
+ * Načte přihlášku pro fakturu. Pokud ještě nemá datum vystavení (např. ručně založená),
  * doplní ho teď, aby každé další stažení dalo stejnou fakturu.
  */
 export async function loadInvoice(registrationId: string): Promise<InvoiceData | null> {
