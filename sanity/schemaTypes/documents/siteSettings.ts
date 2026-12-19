@@ -245,7 +245,7 @@ export const siteSettings = defineType({
       name: 'confirmationEmail',
       title: 'E-mail po odeslání přihlášky',
       description:
-        'Pod text se automaticky přidají platební údaje a QR kód. Zástupné značky: {jmeno}, {akce}, {castka}, {ucet}, {vs}, {podpis}.',
+        'Odejde automaticky hned po odeslání přihlášky. Pod text se přidají platební údaje, QR kód a faktura v příloze. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
@@ -254,16 +254,36 @@ export const siteSettings = defineType({
           name: 'body',
           title: 'Text',
           type: 'text',
-          rows: 8,
+          rows: 12,
           initialValue:
-            'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Přihlášku jsme v pořádku přijali.\n\nProsíme o úhradu do 5 dnů na účet níže, platbu nejrychleji zadáte naskenováním QR kódu v mobilním bankovnictví.\n\nTěšíme se!\n{podpis}',
+            'Dobrý den,\n\nděkujeme za přihlášku, v pořádku jsme ji přijali.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nPřihláška je závazná po zaplacení. Prosíme o úhradu {castka} Kč do 5 dnů na účet níže. Nejrychlejší je naskenovat QR kód v mobilním bankovnictví. Při ručním zadání prosím nezapomeňte na variabilní symbol, podle něj platbu poznáme.\n\nJakmile platba dorazí, pošleme vám potvrzení. Kdybyste cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'waitlistEmail',
+      title: 'E-mail pro náhradníky',
+      description:
+        'Odejde automaticky místo předchozího e-mailu, když je kapacita tábora už plná. Platební údaje se nepřidávají. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
+      type: 'object',
+      group: 'registrations',
+      fields: [
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Jste mezi náhradníky: {akce}' }),
+        defineField({
+          name: 'body',
+          title: 'Text',
+          type: 'text',
+          rows: 12,
+          initialValue:
+            'Dobrý den,\n\nděkujeme za přihlášku. Kapacita je bohužel už naplněná, proto jsme ji zařadili mezi náhradníky.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\n\nZatím prosím nic neplaťte. Jakmile se uvolní místo, ozveme se vám a pošleme platební údaje.\n\nPokud už o místo nemáte zájem nebo se chcete na něco zeptat, stačí odpovědět na tento e-mail.\n\nDěkujeme za trpělivost!\n{podpis}',
         }),
       ],
     }),
     defineField({
       name: 'paymentReceivedEmail',
       title: 'E-mail po přijetí platby',
-      description: 'Odešle se automaticky, jakmile se platba spáruje s přihláškou. Navíc značka {zaplaceno}.',
+      description:
+        'Odejde automaticky, jakmile banka ohlásí platbu a přihláška je celá zaplacená. Navíc značka {zaplaceno}. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
@@ -272,9 +292,9 @@ export const siteSettings = defineType({
           name: 'body',
           title: 'Text',
           type: 'text',
-          rows: 6,
+          rows: 12,
           initialValue:
-            'Dobrý den,\n\npotvrzujeme, že jsme přijali platbu {zaplaceno} Kč za přihlášku na {akce} pro {jmeno}. Děkujeme!\n\nInformace před odjezdem vám pošleme v dostatečném předstihu.\n\n{podpis}',
+            'Dobrý den,\n\nvaše platba {zaplaceno} Kč v pořádku dorazila, děkujeme! Přihláška je tím závazná a máte vše zaplaceno.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\nMísto: {misto}\n\nInformace před odjezdem vám pošleme v dostatečném předstihu. Kdybyste mezitím cokoli potřebovali, stačí odpovědět na tento e-mail.\n\nTěšíme se!\n{podpis}',
         }),
       ],
     }),
@@ -282,23 +302,18 @@ export const siteSettings = defineType({
       name: 'paymentReminder',
       title: 'Připomínka platby (e-mail)',
       description:
-        'Text e-mailu, který se odešle tlačítkem „Připomenout“ v přehledu přihlášek (pod text se přidají platební údaje a QR kód). Zástupné značky se doplní automaticky: {jmeno} (jméno přihlášeného), {akce} (tábor nebo akce), {castka} (zbývá zaplatit), {ucet} (číslo účtu), {vs} (variabilní symbol), {podpis} (kontaktní osoba).',
+        'Odešle se tlačítkem „Připomenout“ v přehledu přihlášek. Pod text se přidají platební údaje, QR kód a faktura v příloze. Zástupné značky se doplní samy: {jmeno} (přihlášený účastník), {akce}, {termin}, {misto}, {castka} (zbývá zaplatit), {ucet}, {vs}, {podpis} (kontaktní osoba).',
       type: 'object',
       group: 'registrations',
       fields: [
-        defineField({
-          name: 'subject',
-          title: 'Předmět',
-          type: 'string',
-          initialValue: 'Připomínka platby: {akce}',
-        }),
+        defineField({ name: 'subject', title: 'Předmět', type: 'string', initialValue: 'Připomínka platby: {akce}' }),
         defineField({
           name: 'body',
           title: 'Text',
           type: 'text',
-          rows: 10,
+          rows: 12,
           initialValue:
-            'Dobrý den,\n\npřipomínáme platbu za přihlášku na {akce} pro {jmeno}.\n\nČástka k úhradě: {castka} Kč\nČíslo účtu: {ucet}\nVariabilní symbol: {vs}\n\nPokud jste již zaplatili, považujte prosím tento e-mail za bezpředmětný.\n\nDěkujeme a těšíme se!\n{podpis}',
+            'Dobrý den,\n\npřipomínáme platbu za přihlášku. Zbývá uhradit {castka} Kč.\n\nPřihlášený účastník: {jmeno}\nAkce: {akce}\nTermín: {termin}\n\nPlatební údaje a QR kód najdete níže. Pokud jste už zaplatili, tento e-mail prosím neřešte, platba se k nám může pár dní zdržet.\n\nKdyby byl s platbou jakýkoli problém, odpovězte na tento e-mail a domluvíme se.\n\nDěkujeme!\n{podpis}',
         }),
       ],
     }),

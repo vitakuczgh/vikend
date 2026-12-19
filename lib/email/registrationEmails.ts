@@ -5,6 +5,7 @@ import { Resend } from 'resend'
 import { urlFor } from '@/sanity/lib/image'
 import { writeClient } from '@/sanity/lib/writeClient'
 
+import { formatDateRange } from '../format'
 import { invoicePdfFor } from '../invoice/invoice'
 import { czechAccountToIban, qrPng, spdPayload } from '../payments/qr'
 import { renderEmail } from './template'
@@ -19,7 +20,7 @@ type RegistrationData = {
   email: string | null
   status: string | null
   payment: { status?: string; amountDue?: number; amountPaid?: number; variableSymbol?: string } | null
-  event: { label: string | null; price: number | null } | null
+  event: { label: string | null; price: number | null; startDate: string | null; endDate: string | null; place: string | null } | null
 }
 
 type SettingsData = {
@@ -28,6 +29,7 @@ type SettingsData = {
   contact: { person?: string; email?: string; phone?: string } | null
   logo: { asset?: { _ref: string } } | null
   confirmationEmail: { subject?: string; body?: string } | null
+  waitlistEmail: { subject?: string; body?: string } | null
   paymentReceivedEmail: { subject?: string; body?: string } | null
   paymentReminder: { subject?: string; body?: string } | null
 }
@@ -37,22 +39,27 @@ const REGISTRATION_QUERY = `*[_id == $id][0]{
   "event": select(
     _type == "campRegistration" => season->{
       "label": "Tábor " + string(year) + select(defined(theme) => " „" + theme + "“", ""),
-      "price": pricing.price
+      "price": pricing.price,
+      startDate, endDate, place
     },
-    _type == "adultRegistration" => event->{ "label": title, "price": price }
+    _type == "adultRegistration" => event->{ "label": title, "price": price, startDate, endDate, place }
   )
 }`
 
 const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
-  title, logo, contact, confirmationEmail, paymentReceivedEmail, paymentReminder,
+  title, logo, contact, confirmationEmail, waitlistEmail, paymentReceivedEmail, paymentReminder,
   "bankAccount": organization.bankAccount
 }`
 
 // Výchozí texty pro případ, že je ve Studiu někdo smaže
-const fallback: Record<RegistrationEmailKind, { subject: string; body: string }> = {
+const fallback: Record<RegistrationEmailKind | 'waitlist', { subject: string; body: string }> = {
   confirmation: {
     subject: 'Přihláška přijata: {akce}',
     body: 'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Prosíme o úhradu na účet níže.\n\n{podpis}',
+  },
+  waitlist: {
+    subject: 'Jste mezi náhradníky: {akce}',
+    body: 'Dobrý den,\n\nděkujeme za přihlášku na {akce} pro {jmeno}. Kapacita je už naplněná, zařadili jsme ji mezi náhradníky. Zatím prosím nic neplaťte, ozveme se, jakmile se uvolní místo.\n\n{podpis}',
   },
   reminder: {
     subject: 'Připomínka platby: {akce}',
@@ -95,6 +102,8 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
   const values = {
     jmeno: name,
     akce: eventLabel,
+    termin: formatDateRange(registration.event?.startDate, registration.event?.endDate),
+    misto: registration.event?.place ?? '',
     castka: remaining.toLocaleString('cs-CZ'),
     zaplaceno: paid.toLocaleString('cs-CZ'),
     ucet: account,
@@ -102,16 +111,21 @@ export async function sendRegistrationEmail(kind: RegistrationEmailKind, registr
     podpis: settings?.contact?.person ?? settings?.title ?? '',
   }
 
+  // Náhradník dostane po přihlášení vlastní text a zatím nic neplatí
+  const waitlisted = registration.status === 'waitlist'
+  const template = kind === 'confirmation' && waitlisted ? 'waitlist' : kind
+
   const texts = {
     confirmation: settings?.confirmationEmail,
+    waitlist: settings?.waitlistEmail,
     reminder: settings?.paymentReminder,
     received: settings?.paymentReceivedEmail,
-  }[kind]
-  const subject = fill(texts?.subject || fallback[kind].subject, values)
-  const body = fill(texts?.body || fallback[kind].body, values)
+  }[template]
+  const subject = fill(texts?.subject || fallback[template].subject, values)
+  const body = fill(texts?.body || fallback[template].body, values)
 
   // Platební údaje + QR kód jen tam, kde se ještě má platit
-  const showPayment = kind !== 'received' && remaining > 0 && account
+  const showPayment = kind !== 'received' && !waitlisted && remaining > 0 && account
   const payload = showPayment
     ? spdPayload({ account, amount: remaining, variableSymbol: vs, message: `${eventLabel.split(' „')[0]} ${name}` })
     : null

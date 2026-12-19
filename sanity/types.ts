@@ -706,6 +706,10 @@ export type SiteSettings = {
     subject?: string;
     body?: string;
   };
+  waitlistEmail?: {
+    subject?: string;
+    body?: string;
+  };
   paymentReceivedEmail?: {
     subject?: string;
     body?: string;

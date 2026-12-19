@@ -21,6 +21,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useClient } from 'sanity'
 import { IntentLink } from 'sanity/router'
 
+import { formatDateRange } from '../../../lib/format'
 import { apiVersion } from '../../env'
 import { insurers, labelFor, paymentStatuses, registrationStatuses } from '../../schemaTypes/constants'
 
@@ -32,6 +33,9 @@ type Source = {
   label: string
   price: number | null
   capacity: number | null
+  startDate: string | null
+  endDate: string | null
+  place: string | null
 }
 
 type Registration = {
@@ -70,7 +74,7 @@ const SOURCES_QUERY = `*[_type in ["campSeason", "adultEvent"]]{
   ),
   "sort": coalesce(string(year) + "-12-31", startDate, "0"),
   "price": coalesce(pricing.price, price),
-  capacity
+  capacity, startDate, endDate, place
 } | order(sort desc)`
 
 const REGISTRATIONS_QUERY = `*[
@@ -375,6 +379,8 @@ export function RegistrationsTool() {
     const values = {
       jmeno: item.name.trim(),
       akce: source?.label ?? '',
+      termin: formatDateRange(source?.startDate, source?.endDate),
+      misto: source?.place ?? '',
       castka: remaining.toLocaleString('cs-CZ'),
       ucet: settings?.bankAccount ?? '',
       vs: item.payment?.variableSymbol ?? '',
@@ -434,7 +440,7 @@ export function RegistrationsTool() {
     })
   }
 
-  const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.email)
+  const unpaidActive = active.filter((item) => !isPaid(item) && !isRefunded(item) && item.status !== 'waitlist' && item.email)
 
   async function remindAllUnpaid() {
     setConfirmBulk(false)
